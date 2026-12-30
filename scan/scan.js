@@ -146,6 +146,7 @@ $('use').onclick=async()=>{
   const dir=d.createElement('direction');const dt=d.createElement('direction-type'),mt=d.createElement('metronome'),bu=d.createElement('beat-unit'),pm=d.createElement('per-minute'),so=d.createElement('sound');bu.textContent='quarter';pm.textContent=t;mt.append(bu,pm);dt.append(mt);so.setAttribute('tempo',t);dir.append(dt,so);const at=q(m,'attributes');at?at.after(dir):m.prepend(dir);
   for(const n of d.querySelectorAll('[data-p]'))n.removeAttribute('data-p');
   try{const out=ser(d);Score.parse(out);const rec={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:$('title').value.trim()||'Kinunan na sheet',xml:out,added:Date.now()};
+    const me=localStorage.getItem('in');if(me&&me!=='1'){rec.own=me;rec.dirty=Date.now()}
     await new Promise((y,n)=>{const r=indexedDB.open('singsong',2);r.onupgradeneeded=()=>{for(const n of['songs','takes'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:'id'})};r.onerror=()=>n(r.error);r.onsuccess=()=>{const t=r.result.transaction('songs','readwrite');t.objectStore('songs').put(rec);t.oncomplete=y;t.onerror=()=>n(t.error)}});
     localStorage.lastSong=rec.id;location.href='../#awit'}
   catch(e){fail(e.user?e.message:'Hindi ma-save ang kanta sa browser na ito.')}

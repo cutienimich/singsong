@@ -512,8 +512,32 @@ async function bookRec(id){
 // ---- Songs and tries kept in this browser ----
 const mem=new Map(),gone=new Set(),dbase=new Promise(ok=>{try{const q=indexedDB.open('singsong',2);q.onupgradeneeded=()=>{for(const n of['songs','takes'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:'id'})};q.onblocked=()=>ok(null);q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();ok(q.result)};q.onerror=()=>ok(null)}catch(e){ok(null)}});
 const ask=async(mode,f,st='songs')=>{const d=await dbase;if(!d)return null;return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=f(t.objectStore(st));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
-const shelf={put:async r=>{mem.set(r.id,r);try{await ask('readwrite',s=>s.put(r));return true}catch(e){return false}},all:async()=>{const l=await ask('readonly',s=>s.getAll()).catch(()=>null);return(l||[...mem.values()]).sort((a,b)=>b.added-a.added)},del:async i=>{gone.add(i);mem.delete(i);await ask('readwrite',s=>s.delete(i)).catch(()=>{})}};
-const memT=[],takes={put:async t=>{memT.push(t);await ask('readwrite',s=>s.put(t),'takes')},every:async()=>{const l=await ask('readonly',s=>s.getAll(),'takes').catch(()=>null);return(l||memT).slice().sort((a,b)=>b.at-a.at)},all:async id=>(await takes.every()).filter(t=>t.song===id),del:async i=>{const k=memT.findIndex(t=>t.id===i);if(k>=0)memT.splice(k,1);await ask('readwrite',s=>s.delete(i),'takes').catch(()=>{})}};
+// Every record knows whose it is, so two people on one browser never see each other's. "dirty" = not yet in the account.
+const who=()=>user?user.uid:inside&&known&&known!=='1'?known:'',mine=r=>(r.own||'')===who(),memT=[];
+const bump=()=>{if(who())dispatchEvent(new Event('singsong-local'))};
+const store=(st,M)=>({
+  put:async r=>{r.own=who();if(r.own)r.dirty=Date.now()+Math.random();M.set(r.id,r);try{await ask('readwrite',s=>s.put(r),st);return true}catch(e){return false}finally{bump()}},
+  every:async()=>{const l=await ask('readonly',s=>s.getAll(),st).catch(()=>null);return l||[...M.values()]},
+  del:async i=>{gone.add(i);M.delete(i);const o=who();if(o)Local.remember(o,{k:st,id:i});await ask('readwrite',s=>s.delete(i),st).catch(()=>{});bump()}});
+const S0=store('songs',mem),T0=store('takes',new Map());
+const shelf={put:S0.put,del:S0.del,all:async()=>(await S0.every()).filter(mine).sort((a,b)=>b.added-a.added)};
+const takes={put:T0.put,del:T0.del,every:async()=>(await T0.every()).filter(mine).sort((a,b)=>b.at-a.at),all:async id=>(await takes.every()).filter(t=>t.song===id)};
+// What cloud.js needs from the browser copy
+const Local=window.Local={
+  st:k=>k==='songs'?S0:T0,raw:(k,f)=>ask('readwrite',f,k).catch(()=>{}),
+  one:(k,id)=>ask('readonly',s=>s.get(id),k).catch(()=>null),
+  dirty:async(k,me)=>(await Local.st(k).every()).filter(r=>r.own===me&&r.dirty),
+  clean:async(k,id,mark)=>{const r=await Local.one(k,id);if(r&&r.dirty===mark){delete r.dirty;await Local.raw(k,s=>s.put(r))}if(song.rec&&song.rec.id===id&&song.rec.dirty===mark)delete song.rec.dirty},
+  apply:async(k,me,id,rec)=>{const r=await Local.one(k,id);if(r&&r.own!==me||r&&r.dirty)return 0;
+    if(!rec){if(!r)return 0;gone.add(id);await Local.raw(k,s=>s.delete(id));return 1}
+    if(gone.has(id)||rec.id!==id)return 0;const n={...rec,own:me};if(r&&JSON.stringify(r)===JSON.stringify(n))return 0;await Local.raw(k,s=>s.put(n));return 1},
+  gone:me=>{try{return JSON.parse(localStorage['del-'+me]||'[]')}catch(e){return[]}},
+  remember:(me,x)=>{try{localStorage['del-'+me]=JSON.stringify([...Local.gone(me),x])}catch(e){}},
+  forget:(me,x)=>{try{localStorage['del-'+me]=JSON.stringify(Local.gone(me).filter(y=>y.id!==x.id))}catch(e){}},
+  claim:async me=>{let n=0;for(const k of['songs','takes'])for(const r of await Local.st(k).every())if(!r.own){r.own=me;r.dirty=Date.now()+Math.random();await Local.raw(k,s=>s.put(r));n++}return n},
+  wipe:async me=>{for(const k of['songs','takes'])for(const r of await Local.st(k).every())if(r.own===me)await Local.raw(k,s=>s.delete(r.id));try{delete localStorage['del-'+me]}catch(e){}},
+  changed:()=>refresh()
+};
 
 const twKeys=$('key').innerHTML;
 function use(s){ // put a song on the stand
@@ -579,7 +603,7 @@ function pick(k){go('awit');take=null;$('part').value=k;res=[];pts=[];save();dra
 const PAGES=['login','home','kanta','dagdag','awit','resulta','nota','progreso','account','tungkol'];
 // Without an account: Twinkle to try, and the score. The rest needs a login.
 const OPEN=['login','awit','resulta','tungkol'];
-let page='',lib=[],all=[],user=null,inside=false,filter='all',sort='last',prSong=null;
+let known=null,page='',lib=[],all=[],user=null,inside=false,filter='all',sort='last',prSong=null;
 try{sort=localStorage.sort||sort}catch(e){}
 function go(p,swap,keep){ // show a page now; the address follows, so Back works
   if(!PAGES.includes(p))p='home';if(!inside&&!OPEN.includes(p))p='login';if((p==='resulta'||p==='nota')&&!take)p='awit';
@@ -682,19 +706,23 @@ addEventListener('keydown',e=>{if(e.code=='Space'&&page==='awit'&&!document.quer
 $('skip').onclick=()=>go('awit');$('joinBtn').onclick=()=>go('login');$('abBack').onclick=()=>go(user?'account':'home',1);
 const enter=on=>{ // open or close everything that needs a login
   const was=inside;inside=on;document.body.classList.toggle('guest',!on);
-  try{on?localStorage.setItem('in','1'):localStorage.removeItem('in')}catch(e){}
+  known=on?(user?user.uid:known||'1'):null;try{on?localStorage.setItem('in',known):localStorage.removeItem('in')}catch(e){}
   if(!on)$('loop').checked=false;if(on&&!was)lastSong();if(!on&&song!==twinkle){if(run)end(false);if(fixing)stopFix(true);use(twinkle)}
 };
-addEventListener('singsong-user',e=>{ // detail: the user, null when signed out, or 'off' when the app runs without accounts
-  user=e.detail==='off'?null:e.detail;enter(!!e.detail);
+addEventListener('singsong-user',async e=>{ // detail: the user, null when signed out, or 'off' when the app runs without accounts
+  const before=who();user=e.detail==='off'?null:e.detail;
+  let moved=0;if(user){moved=await Local.claim(user.uid);if(song.rec&&!song.rec.book&&!song.rec.own)song.rec.own=user.uid} // what was sung here before the login becomes theirs
+  if(user&&user!==e.detail)return;enter(!!e.detail);if(moved)bump();if(moved||who()!==before)refresh();
   if(inside&&page==='login')go('home',1);else if(!inside&&!OPEN.includes(page))go('login',1);else if(page==='home')showHome();
 });
+const SYNC={busy:'Sine-save…',ok:'Naka-save sa account mo ang mga kanta at score.',closed:'Hindi pa bukas ang pag-save sa account. Nasa browser na ito muna ang lahat.',full:'Puno na ang libreng gamit ngayong araw. Itutuloy bukas.',offline:'Walang internet. Ise-save kapag meron na.'};
+addEventListener('singsong-sync',e=>{$('acSync').textContent=SYNC[e.detail]});
 $('acOpen').onclick=()=>go('account');
 const ro=new ResizeObserver(()=>{if(Math.min($('paper').clientWidth,1240)!=W)draw()});ro.observe($('paper'));
 mini($('loginMini'),twinkle);
 function lastSong(){let want;try{want=localStorage.lastSong}catch(e){}
   if(want&&want!=='twinkle')shelf.all().then(async l=>{const r=BOOK.some(b=>b.id===want)?want:l.find(r=>r.id===want);if(r&&inside&&await openRec(r,false,true)&&page==='home')showHome()})}
-let known;try{known=localStorage.getItem('in')}catch(e){} // signed in last time: show the app while the login is checked
+try{known=localStorage.getItem('in')}catch(e){} // signed in last time: show the app while the login is checked
 const keep=(()=>{try{return localStorage.lastSong}catch(e){}})();use(twinkle);if(keep)try{localStorage.lastSong=keep}catch(e){}
 enter(!!known);
 go(location.hash.slice(1)||'home',1);

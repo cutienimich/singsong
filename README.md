@@ -6,6 +6,7 @@ Kasama na ang Twinkle Twinkle Little Star para subukan. Puwedeng mag-upload ng s
 
 ## Mga bersyon
 
+- **v2.3**: naka-save sa account ang mga kanta at score (Cloud Firestore), kaya kita sa kahit anong device.
 - **v2.2**: bagong score: Tono 50%, Tiyempo 25%, Haba 25%. Nakikita kung nauna, huli, kulang, o sobra ang nota.
 - **v2.1**: 13 kanta na mapipili. Login muna bago ang buong app; Twinkle lang ang masusubukan ng hindi naka-login.
 - **v2.0**: bagong itsura (maroon na leather) at hiwalay na mga pahina: login, home, mga kanta (hanap at ayos), kanta, resulta, bawat nota, progreso, account. Kusang nase-save ang score.
@@ -29,6 +30,7 @@ Bago magsimula, tinutugtog ng piano ang huling linya ng kanta (16 bilang, o 8) p
 - `rate.js`: bilang ng score. Numero lang ang tinitingnan: oras, tono, at lakas.
 - `score.js`: tagabasa ng MusicXML. Eksaktong nota at oras, isinusulat nang buo ang repeat, D.C., at D.S.
 - `account.js`: login at account (Firebase Authentication).
+- `cloud.js`: pag-save sa account. `firestore.rules`: kopya ng rules na naka-paste sa Firebase Console.
 - `firebase-config.js`: Firebase project. Habang `null`, nakatago ang account button.
 - `scan/`: pagbasa ng photo, sa browser mismo. `reader.py` at `lyrics.js` ang sariling code; `homr.zip` ang homr na walang binago; `models/` ang AI models nito. Kailangan ng headers sa `vercel.json`.
 - `songs/`: mga kantang kasama (katutubo o malaya nang gamitin), sariling simpleng areglo ng piano. Idagdag sa `BOOK` ng `app.js` ang bago.
@@ -41,8 +43,8 @@ Kailangan ng HTTPS para gumana ang mic. HTTPS na ang GitHub Pages.
 
 ## Privacy
 
-Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Pagkatapos kumanta, tono, oras, at score lang ang itinatago (huling 40 bawat kanta), sa browser lang ng user. Sa device din binabasa ang photo ng sheet. Ang uploaded sheet ay nasa browser lang ng user (IndexedDB).
-Kung gagawa ng account: pangalan at email lang ang itinatago, sa Firebase Authentication. Hindi nakikita ng app ang password. Puwedeng burahin ang account anumang oras.
+Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Pagkatapos kumanta, tono, oras, at score lang ang itinatago (huling 40 bawat kanta). Kapag naka-login, naka-save din ito at ang mga dagdag na kanta sa account ng user (Cloud Firestore), at siya lang ang makakabasa. Sa device din binabasa ang photo ng sheet. Kapag hindi naka-login, nasa browser lang ang lahat.
+Kung gagawa ng account: pangalan at email ang itinatago, sa Firebase Authentication. Hindi nakikita ng app ang password. Kapag binura ang account, kasamang nabubura ang mga kanta at score.
 
 ## Credits
 

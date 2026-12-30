@@ -29,6 +29,7 @@ async function boot() {
   auth.languageCode = 'fil';
   if (window.SINGSONG_AUTH_EMULATOR && location.hostname === '127.0.0.1') A.connectAuthEmulator(auth, window.SINGSONG_AUTH_EMULATOR, { disableWarnings: true });
 
+  let cloud = null; const ready = import('./cloud.js').then(m => m.openCloud(auth.app)).then(c => cloud = c).catch(e => console.warn('Hindi na-load ang pag-save', e));
   let creating = false;
   const say = (t, ok) => { for (const i of ['acMsg', 'acMsg2']) { $(i).textContent = t; $(i).className = ok ? 'msg ok' : 'msg'; } };
   const run = async (f, done) => {
@@ -58,7 +59,7 @@ async function boot() {
     dispatchEvent(new CustomEvent('singsong-user', { detail: window.singsongUser }));
   };
 
-  A.onAuthStateChanged(auth, u => { show(u); $('acOpen').hidden = false; $('acBox').inert = false; });
+  A.onAuthStateChanged(auth, u => { show(u); $('acOpen').hidden = false; $('acBox').inert = false; ready.then(() => cloud && auth.currentUser === u && cloud.user(u ? u.uid : null)); });
   $('acSwap').onclick = () => mode(!creating);
   $('acGoogle').onclick = () => run(() => A.signInWithPopup(auth, new A.GoogleAuthProvider()));
   $('acForm').onsubmit = async e => {
@@ -81,6 +82,11 @@ async function boot() {
   $('acLogout').onclick = () => { creating = false; run(() => A.signOut(auth)); };
   $('acDel').onclick = () => { $('acSure').hidden = false; };
   $('acNo').onclick = () => { $('acSure').hidden = true; };
-  $('acYes').onclick = () => { creating = false; run(() => A.deleteUser(auth.currentUser)); };
+  $('acYes').onclick = () => { creating = false; run(async () => {
+      const u = auth.currentUser; // a fresh login is needed, so check that before anything is erased
+      if (Date.now() - Date.parse(u.metadata.lastSignInTime) > 4 * 60000) throw { code: 'auth/requires-recent-login' };
+      await ready; if (cloud) await cloud.erase(u.uid).catch(e => { if (e.code !== 'permission-denied') throw e; return window.Local.wipe(u.uid); });
+      await A.deleteUser(u);
+    }); };
 }
 boot().catch(e => { console.warn('Hindi na-load ang account system', e); $('acMsg').textContent = 'Hindi ma-load ang login. Tingnan ang internet, saka i-refresh.'; });

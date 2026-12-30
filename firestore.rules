@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Sariling mga kanta at take lang ang mababasa at mababago ng bawat user.
+    match /users/{uid}/{kind}/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid && kind in ['songs', 'takes'];
+      allow create, update: if request.auth != null && request.auth.uid == uid && kind in ['songs', 'takes']
+        && request.resource.data.keys().hasOnly(['data', 'gone', 'up'])
+        && request.resource.data.up == request.time;
+    }
+  }
+}

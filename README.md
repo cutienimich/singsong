@@ -2,7 +2,7 @@
 
 Singing practice game sa totoong piano sheet. Umiilaw ang nota, sinusundan ng mic ang tono mo, at may report sa dulo kung ano ang dapat i-improve.
 
-Kanta sa v1: Twinkle Twinkle Little Star.
+Kasama na ang Twinkle Twinkle Little Star para subukan. Puwedeng mag-upload ng sariling sheet: MusicXML (`.musicxml`, `.xml`, `.mxl`).
 
 ## Patakbuhin sa sariling computer
 
@@ -14,7 +14,9 @@ Buksan ang http://localhost:8000. Huwag i-double click ang `index.html`: hindi m
 
 ## Laman
 
-- `index.html`: buong app (HTML, CSS, JavaScript). Walang build step, walang server.
+- `index.html`: page at itsura. Walang build step, walang server.
+- `app.js`: laro (guhit, tugtog, mic, score, report, mga kanta).
+- `score.js`: tagabasa ng MusicXML. Eksaktong nota at oras, isinusulat nang buo ang repeat, D.C., at D.S.
 - `account.js`: login at account (Firebase Authentication).
 - `firebase-config.js`: Firebase project. Habang `null`, nakatago ang account button.
 - `piano/`: recording ng piano, isang file bawat 3 semitone. Pangalan ng file = MIDI number.
@@ -26,11 +28,12 @@ Kailangan ng HTTPS para gumana ang mic. HTTPS na ang GitHub Pages.
 
 ## Privacy
 
-Sa browser lang binabasa ang boses. Walang ina-upload o nire-record.
+Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Ang uploaded sheet ay nasa browser lang ng user (IndexedDB).
 Kung gagawa ng account: pangalan at email lang ang itinatago, sa Firebase Authentication. Hindi nakikita ng app ang password. Puwedeng burahin ang account anumang oras.
 
 ## Credits
 
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) ni Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Pinaikli at inayos ang lakas.
 - Music symbols: hango sa [Bravura](https://github.com/steinbergmedia/bravura) ng Steinberg, SIL Open Font License 1.1.
+- Guhit ng uploaded sheet: [Verovio](https://www.verovio.org), LGPL-3.0, naka-load mula sa jsDelivr.
 - Fonts: Baloo 2 at Old Standard TT, mula sa Google Fonts.

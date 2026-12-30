@@ -271,7 +271,7 @@ window.Score = (() => {
     const d = new DOMParser().parseFromString(only(xml, [part]), 'text/xml'), p = kid(d.documentElement, 'part'); let staff = '1';
     for (const n of all(p, 'note')) if (used.has(n.getAttribute('id'))) { staff = txt(n, 'staff') || '1'; break; }
     for (const m of kids(p, 'measure')) {
-      const keep = []; let pos = 0, last = 0, group = null;
+      const keep = [], words = []; let pos = 0, last = 0, group = null;
       for (const e of [...m.children]) {
         const t = e.localName, dur = +txt(e, 'duration') || 0;
         if (t === 'note') {
@@ -279,12 +279,18 @@ window.Score = (() => {
           e.remove(); if (kid(e, 'grace')) continue;
           const rest = kid(e, 'rest') && (txt(e, 'voice') || '1') === voice;
           if (used.has(e.getAttribute('id')) || rest) { chord?.remove(); for (const x of kids(e, 'staff')) x.remove(); keep.push({ e, at, dur, rest }); }
+          else if (kid(e, 'lyric')) words.push({ e, at, near: ((txt(e, 'voice') || '1') === voice ? 2 : 0) + ((txt(e, 'staff') || '1') === staff ? 1 : 0) });
         } else if (t === 'backup') { pos -= dur; e.remove(); } else if (t === 'forward') { pos += dur; e.remove(); }
         else if (t === 'attributes') {
           for (const x of [...e.children]) { const n = x.getAttribute('number'); if (x.localName === 'staves' || n && n !== staff && /clef|key|time|staff-details/.test(x.localName)) x.remove(); else if (/clef|key|time/.test(x.localName)) x.removeAttribute('number'); }
           e.remove(); if (e.children.length) keep.push({ e, at: pos, dur: 0 });
         } else if (t === 'barline') { e.remove(); keep.push({ e, at: 1e9, dur: 0, end: e.getAttribute('location') !== 'left' }); }
         else if (t !== 'print') e.remove();
+      }
+      // A word may sit on another note of the chord: give it to the note that stays
+      for (const k of keep) if (k.dur && !k.rest && !kid(k.e, 'lyric')) {
+        const w = words.filter(x => Math.abs(x.at - k.at) < 1e-6 && x.near).sort((a, b) => b.near - a.near)[0];
+        if (w) for (const l of kids(w.e, 'lyric')) k.e.append(l.cloneNode(true));
       }
       const bars = keep.filter(k => k.at === 1e9), L = keep.filter(k => k.at < 1e9).map((k, i) => ({ ...k, i })).sort((a, b) => a.at - b.at || a.dur - b.dur || a.i - b.i); let cur = 0;
       for (const b of bars) if (!b.end) m.append(b.e);

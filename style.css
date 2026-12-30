@@ -38,11 +38,11 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .top{display:flex;align-items:center;gap:12px;min-height:48px}
 .top h2{flex:1}
 .back{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;flex:none}
-#tabs{display:flex;padding:6px 16px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--tint);background:#fff}
+#tabs{display:flex;padding:6px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--tint);background:#fff}
 #tabs a{flex:1;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--muted);text-decoration:none;border-radius:12px}
 #tabs a[aria-current]{color:var(--maroon);font-weight:700}
 #brand{display:none}
-body:not([data-p=home],[data-p=kanta],[data-p=progreso]) #tabs{display:none}
+body:not([data-p=home],[data-p=kanta],[data-p=progreso],[data-p=aralin],[data-p=pro]) #tabs{display:none}
 
 /* Rows */
 .rows>li{display:flex;align-items:center;border-bottom:1px solid var(--tint)}
@@ -231,7 +231,7 @@ dialog>div{padding:24px 24px max(24px,env(safe-area-inset-bottom));display:grid}
 @media (min-width:900px){
   :root{--gap:48px}
   #app{flex-direction:row-reverse}
-  #tabs,body:not([data-p=home],[data-p=kanta],[data-p=progreso]) #tabs{display:flex;flex-direction:column;gap:6px;width:220px;padding:36px 20px;background:var(--mist);border:0}
+  #tabs,body:not([data-p=home],[data-p=kanta],[data-p=progreso],[data-p=aralin],[data-p=pro]) #tabs{display:flex;flex-direction:column;gap:6px;width:220px;padding:36px 20px;background:var(--mist);border:0}
   body[data-p=login] #tabs{display:none}
   #brand{display:block;font-size:28px;font-weight:800;color:var(--maroon);padding:0 0 24px 12px}
   #tabs a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:50px;border-radius:25px;padding:0 16px;font-size:17px;font-weight:600;color:var(--ink)}
@@ -271,3 +271,6 @@ body.guest #tabs{display:none!important}
 /* Beginner: note names over the staff, the one to sing in gold */
 .sol rect{fill:transparent}.sol text{font:700 15px "Baloo 2",sans-serif;fill:var(--maroon);text-anchor:middle}
 .sol.now rect{fill:var(--gold)}.sol.now text{fill:var(--ink)}.sol.now{transform-box:fill-box;transform-origin:50% 100%;transform:scale(1.35)}
+/* Pages that are not ready yet */
+.soon .leather{border-radius:24px;padding:56px 32px;display:grid;justify-items:center;gap:8px;text-align:center}
+.soon .leather .i{width:56px;height:56px;color:var(--gold)}.soon .leather h2{font-size:32px}.soon .leather p{font-size:17px;max-width:30ch}

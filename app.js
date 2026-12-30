@@ -610,7 +610,7 @@ async function openTake(t){
 function pick(k){go('awit');take=null;$('part').value=k;res=[];pts=[];save();draw();if(view){const{s}=view.xy(song.lines[k]?.from||0);$('paper').scrollTo({top:Math.max(0,s.y-20)})}}
 
 // ---- Pages ----
-const PAGES=['login','home','kanta','dagdag','awit','resulta','nota','progreso','account','tungkol'];
+const PAGES=['login','home','kanta','dagdag','awit','resulta','nota','progreso','aralin','pro','account','tungkol'];
 // Without an account: Twinkle to try, and the score. The rest needs a login.
 const OPEN=['login','awit','resulta','tungkol'];
 let known=null,page='',lib=[],all=[],user=null,inside=false,filter='all',sort='last',prSong=null;

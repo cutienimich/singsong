@@ -64,6 +64,7 @@ header>*:not(.sky){position:relative}
 #review{background:#dfe5ff;padding:16px 20px;display:grid;gap:10px;justify-items:start}
 #review h2{margin:0;font-size:26px;line-height:1.1}#review p{margin:0}#review label{font-weight:700;max-width:100%}#review select{max-width:100%;border:2px solid #8b93bd}
 #review ul{margin:0;padding-left:20px;max-width:75ch}#rvInfo:empty{display:none}#rvWarn{color:var(--bad);font-weight:700}
+#hearRow{flex:1 1 100%;order:1}#fix{order:2}#res button:disabled{opacity:.5;cursor:default}
 #fix{flex:1 1 100%;background:#fff;border-radius:12px;padding:14px 18px}
 #fix h2{margin:0 0 6px;font-size:24px;line-height:1.1}
 #todo{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 28px}
@@ -98,7 +99,7 @@ header>*:not(.sky){position:relative}
 #count.up{position:absolute;top:auto;bottom:14px;transform:translate(-50%,0);width:76px;height:76px;font-size:46px}
 </style>
 <main id="paper" tabindex="0" aria-label="Music sheet"><section id="res" hidden aria-label="Resulta">
-<strong id="score"></strong><p id="tip"></p><div id="bars"></div><button class="go" id="again"></button><button class="go" id="close">Isara</button>
+<strong id="score"></strong><p id="tip"></p><div id="bars"></div><div class="row" id="hearRow"><button class="go" id="hear">Pakinggan ang kanta ko</button><button class="go" id="errs">Mga mali lang</button><button class="go" id="keep">I-save ang take na ito</button><label class="ck"><input type="checkbox" id="both">Isabay ang tamang tono</label></div><button class="go" id="again"></button><button class="go" id="close">Isara</button>
 <div id="fix"><h2>Dapat i-improve</h2><ol id="todo"></ol></div>
 </section><section id="review" hidden aria-label="Detalye ng sheet"><h2 id="rvTitle"></h2><p id="rvSum"></p>
 <label>Linyang kakantahin<select id="vsel"></select></label>
@@ -120,7 +121,7 @@ small a{color:inherit}
 .ck input{width:22px;height:22px;accent-color:var(--star)}
 </style>
 <footer>
-<div class="row"><button class="main" id="sing">Kumanta (mic)</button><button id="listen">Pakinggan</button><button id="demo">Demo na boses</button><button class="main" id="stop" hidden>Itigil</button></div>
+<div class="row"><button class="main" id="sing">Kumanta (mic)</button><button id="listen">Pakinggan</button><button id="demo">Demo na boses</button><button id="mine" hidden></button><button class="main" id="stop" hidden>Itigil</button></div>
 <details id="opt"><summary>Mga setting</summary><div class="set">
 <label>Bilis: <span id="bv"></span><input type="range" id="bpm" min="40" max="120" step="5" value="80"></label>
 <label>Key<select id="key" autocomplete="off"><option>G</option><option>A</option><option value="Bb">B♭</option><option selected>C</option><option>D</option><option>F</option></select></label>
@@ -156,14 +157,14 @@ small a{color:inherit}
 .or{text-align:center;font-size:15px}
 </style>
 <style>
-#songs{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 32px));max-height:calc(100% - 32px);background:#fff;color:var(--ink)}
-#songs::backdrop{background:rgb(12 18 60/.7)}#songs :focus-visible{outline-color:#2338a6}
-#songBox{padding:22px 24px;display:grid;gap:14px}#songBox h2{margin:0;font-size:28px;line-height:1.1}#songBox p{margin:0;font-size:15px}
-#songList{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
-#songList li{display:flex;gap:8px}#songList button{background:#eef1ff;color:var(--ink);border-radius:12px;text-align:left}
-#songList [data-id]{flex:1;overflow-wrap:anywhere}#songList [aria-current]{background:var(--star)}#songList small{display:block;font-weight:500;font-size:14px}
-#songList .rm{color:var(--bad);background:none}#upBtn{background:#2338a6}#scanBtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:23px;background:var(--star);color:var(--ink);font-weight:700;text-decoration:none}#songMsg{font-weight:700;color:var(--bad)}#songMsg:empty{display:none}
-#songX{background:none;color:#2338a6;text-decoration:underline;padding:4px 0}
+#songs,#takes{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 32px));max-height:calc(100% - 32px);background:#fff;color:var(--ink)}
+#songs::backdrop,#takes::backdrop{background:rgb(12 18 60/.7)}#songs :focus-visible,#takes :focus-visible{outline-color:#2338a6}
+#songBox,#takeBox{padding:22px 24px;display:grid;gap:14px}#songBox h2,#takeBox h2{margin:0;font-size:28px;line-height:1.1}#songBox p,#takeBox p{margin:0;font-size:15px}
+:is(#songList,#takeList){list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
+:is(#songList,#takeList) li{display:flex;gap:8px}:is(#songList,#takeList) button{background:#eef1ff;color:var(--ink);border-radius:12px;text-align:left}
+:is(#songList,#takeList) [data-id]{flex:1;overflow-wrap:anywhere}:is(#songList,#takeList) [aria-current]{background:var(--star)}:is(#songList,#takeList) small{display:block;font-weight:500;font-size:14px}
+:is(#songList,#takeList) .rm{color:var(--bad);background:none}#upBtn{background:#2338a6}#scanBtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:23px;background:var(--star);color:var(--ink);font-weight:700;text-decoration:none}#songMsg{font-weight:700;color:var(--bad)}#songMsg:empty{display:none}
+#songX,#takeX{background:none;color:#2338a6;text-decoration:underline;padding:4px 0}
 </style>
 <dialog id="songs" aria-labelledby="songH"><div id="songBox">
 <div class="dTop"><h2 id="songH">Mga kanta</h2><button id="songX">Isara</button></div>
@@ -173,6 +174,7 @@ small a{color:inherit}
 <p>MusicXML (.musicxml o .mxl). Sa MuseScore: File, Export, MusicXML. Sa browser na ito lang naka-save ang upload mo.</p>
 <p id="songMsg" role="status"></p>
 </div></dialog>
+<dialog id="takes" aria-labelledby="takeH"><div id="takeBox"><div class="dTop"><h2 id="takeH">Mga take ko</h2><button id="takeX">Isara</button></div><p>Tono at oras lang ang naka-save, hindi ang boses mo. Sa browser na ito lang.</p><ul id="takeList"></ul></div></dialog>
 <dialog id="account" aria-labelledby="acTitle"><div id="acBox">
 <div id="acTop"><h2 id="acTitle">Mag-login</h2><button class="link" id="acX">Isara</button></div>
 <div id="acOut">

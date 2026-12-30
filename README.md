@@ -36,7 +36,7 @@ Kailangan ng HTTPS para gumana ang mic. HTTPS na ang GitHub Pages.
 
 ## Privacy
 
-Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Sa device din binabasa ang photo ng sheet. Ang uploaded sheet ay nasa browser lang ng user (IndexedDB).
+Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Kapag nag-save ng take, tono, oras, at score lang ang itinatago, sa browser lang ng user. Sa device din binabasa ang photo ng sheet. Ang uploaded sheet ay nasa browser lang ng user (IndexedDB).
 Kung gagawa ng account: pangalan at email lang ang itinatago, sa Firebase Authentication. Hindi nakikita ng app ang password. Puwedeng burahin ang account anumang oras.
 
 ## Credits

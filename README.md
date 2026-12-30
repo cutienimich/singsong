@@ -4,6 +4,11 @@ Singing practice game sa totoong piano sheet. Umiilaw ang nota, sinusundan ng mi
 
 Kasama na ang Twinkle Twinkle Little Star para subukan. Puwedeng mag-upload ng sariling sheet: MusicXML (`.musicxml`, `.xml`, `.mxl`).
 
+## Mga bersyon
+
+- **v1.5**: pagbasa ng photo ng sheet (nota at lyrics), upload ng MusicXML, account, intro na 16 bilang, mas buong tunog ng piano.
+- **v1**: Twinkle Twinkle, mic, score, at report.
+
 ## Patakbuhin sa sariling computer
 
 ```

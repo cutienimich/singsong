@@ -12,7 +12,6 @@ onmessage=async e=>{const m=e.data;
       py.setStdout({batched:()=>{}});py.setStderr({batched:s=>{const k=/Running TrOmr inference on staff image (\d+)/.exec(s);if(k)postMessage({staff:+k[1]+1})}});
       py.runPython(await text('shim.py'));py.FS.writeFile('reader.py',await text('reader.py'));py.runPython('import reader');postMessage({ready:1});return}
     py.FS.writeFile('/tmp/page.png',m.image);
-    const step=(s,n)=>postMessage({step:s,n}),f=py.globals.get('reader')||py.pyimport('reader'),r=f.read_sheet('/tmp/page.png',step);
-    const[xml,strips,head]=r.toJs({dict_converter:Object.fromEntries});r.destroy();
-    postMessage({xml,strips:strips.map(s=>({...s,png:new Uint8Array(s.png)})),head:new Uint8Array(head)});
+    const step=(s,n,st,h)=>{if(s==='text'){const g=st.toJs({dict_converter:Object.fromEntries});postMessage({text:1,strips:g.map(x=>({...x,png:new Uint8Array(x.png)})),head:new Uint8Array(h.toJs())})}else postMessage({step:s,n})},f=py.globals.get('reader')||py.pyimport('reader'),r=f.read_sheet('/tmp/page.png',step,!!m.fast);
+    postMessage({xml:r});
   }catch(err){const s=String(err);postMessage({error:/NoStaffDetected/.test(s)?'nostaff':s.slice(-900)})}};

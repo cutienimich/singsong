@@ -35,6 +35,20 @@ class InferenceSession:
     def io_binding(self): return IOBinding()
     def get_providers(self): return ["CPUExecutionProvider"]
     def _go(self, inputs, names):
+        if self.name.startswith("segnet") and len(inputs) == 1:
+            key, v = next(iter(inputs.items())); x = v.arr
+            # Desk, margins and empty paper: tiles without crisp edges hold no music, so do not run the model on them
+            g = x[:, 0]; edge = (np.abs(np.diff(g, axis=2)) > 28).mean(axis=(1, 2)); keep = np.flatnonzero(edge > .004)
+            if len(keep) < len(x):
+                part = self._send({key: OrtValue(np.ascontiguousarray(x[keep]))}, names) if len(keep) else None
+                if part is None:
+                    return [OrtValue(np.zeros((len(x), x.shape[2], x.shape[3]), np.uint8))]
+                full = []
+                for p in part:
+                    a = np.zeros((len(x), *p.arr.shape[1:]), p.arr.dtype); a[keep] = p.arr; full.append(OrtValue(a))
+                return full
+        return self._send(inputs, names)
+    def _send(self, inputs, names):
         meta, arrays = {}, []
         for n, v in inputs.items():
             if v.handle is not None: meta[n] = {"handle": v.handle}

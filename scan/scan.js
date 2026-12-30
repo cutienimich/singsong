@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),esc=t=>(t+'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LIB={pyodide:'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/',ort:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',tess:'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js',vrv:'https://cdn.jsdelivr.net/npm/verovio@6.4.1/dist/verovio-toolkit-wasm.js'};
 const MODELS=[['segnet_308-3296ccd40960f90ca6ab9c035cca945675d30a0f_argmax',28.7],['staff_relations_pdmx2-cc40992a36690003f7ed2bebe197016f19242fa6',.8],['staff_pieces_h1-165e413e0edb2d8d2486e2bface8f345e6641ec9',.7],['numbers_v1',7.1],['encoder_pytorch_model_617-b37c78a93962ecd3b4d64c17c1e4e9452e695497',26.4],['decoder_pytorch_model_617-b37c78a93962ecd3b4d64c17c1e4e9452e695497',47.3]].map(([n,s])=>({n:n+'.onnx',s}));
-let blob=null,engine=null,tk=null,xml='',sys=[],tempoFound=0,hist=[],pickd=null,verses=[];
+let wanted=false,blob=null,engine=null,tk=null,xml='',sys=[],tempoFound=0,hist=[],pickd=null,verses=[];
 
 // ---- Photo in ----
 const fail=t=>{$('oops').textContent=t;$('oops').hidden=false;$('work').hidden=true;$('go').disabled=false;$('pick').hidden=false};
@@ -20,6 +20,7 @@ async function take(f){
     $('sharp').className=s<60||small?'warn':'note';
     $('sharp').textContent=small?'Maliit ang photo, kaya malamang magkamali ang basa. Ipadala ang original, hindi galing sa Messenger.':s<60?'Malabo ang photo. Kunan ulit: mas maliwanag, hindi gumagalaw, malinis ang lens. Puwede pa ring basahin, pero asahan ang mali.':'Malinaw ang photo. Puwede nang basahin.';
     $('go').textContent=s<60||small?'Basahin pa rin':'Basahin';$('look').hidden=false;$('look').scrollIntoView({block:'nearest'});
+    if(self.crossOriginIsolated&&!engine&&await caches.match(new URL('models/'+MODELS[5].n,location.href).href).catch(()=>0))load().catch(()=>{}); // already downloaded: get ready while the user checks the photo
   }catch(e){fail('Hindi mabuksan ang photo. JPG o PNG ang gamitin.')}
 }
 $('cam').onchange=$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
@@ -31,11 +32,11 @@ function load(){
   return engine=engine||new Promise((ok,no)=>{
     const ctl=new SharedArrayBuffer(1<<20),data=new SharedArrayBuffer(192<<20),ch=new MessageChannel(),o=new Worker('ort-worker.js'),p=new Worker('py-worker.js',{type:'module'});
     const got={},all=MODELS.reduce((a,m)=>a+m.s,0);let r1=0,r2=0;const bad=m=>{o.terminate();p.terminate();engine=null;no(Error(m))};
-    const tick=()=>{const mb=Object.values(got).reduce((a,b)=>a+b,0)/1e6;stage(r1?'Inihahanda ang tagabasa…':'Kinukuha ang tagabasa…',Math.min(1,mb/all)*.3,r1?'':`${Math.round(mb)} sa ${Math.round(all)} MB. Sa susunod, hindi na ito uulitin.`);if(r1&&r2)ok({p,o})};
+    const tick=()=>{if(r1&&r2)return ok({p,o});if(!wanted)return;const mb=Object.values(got).reduce((a,b)=>a+b,0)/1e6;stage(r1?'Inihahanda ang tagabasa…':'Kinukuha ang tagabasa…',Math.min(1,mb/all)*.3,r1?'':`${Math.round(mb)} sa ${Math.round(all)} MB. Sa susunod, hindi na ito uulitin.`)};
     o.onmessage=e=>{const m=e.data;if(m.error)return bad(m.error);if(m.model)got[m.model]=m.got;if(m.ready)r1=1;tick()};
     p.onmessage=e=>{const m=e.data;if(m.error)return bad(m.error);if(m.ready)r2=1;tick()};
     o.onerror=p.onerror=e=>bad(e.message||'worker');
-    o.postMessage({init:1,ctl,data,port:ch.port1,ort:LIB.ort,models:MODELS.map(m=>m.n),threads:Math.max(1,Math.min(4,navigator.hardwareConcurrency||2))},[ch.port1]);
+    o.postMessage({init:1,ctl,data,port:ch.port1,ort:LIB.ort,models:MODELS.map(m=>m.n),threads:Math.max(1,Math.min(8,(navigator.hardwareConcurrency||2)>4?navigator.hardwareConcurrency-2:navigator.hardwareConcurrency||2))},[ch.port1]);
     p.postMessage({init:1,ctl,data,port:ch.port2,pyodide:LIB.pyodide},[ch.port2]);
   });
 }
@@ -43,13 +44,15 @@ const script=u=>new Promise((y,n)=>{const s=document.createElement('script');s.c
 async function read(){
   const{p}=await load(),b=new Uint8Array(await blob.arrayBuffer());let staves=0,t0=Date.now();
   const clock=setInterval(()=>{$('sub').textContent=`${Math.round((Date.now()-t0)/1000)} segundo. Huwag isara ang pahinang ito.`},1000);
+  let text=null;
   try{return await new Promise((ok,no)=>{
     p.onmessage=e=>{const m=e.data;
       if(m.step==='staff')stage('Hinahanap ang mga staff…',.33);
       if(m.step==='notes'){staves=m.n;stage('Binabasa ang mga nota…',.5)}
       if(m.staff&&staves)stage(`Binabasa ang nota: staff ${Math.min(m.staff,staves)} sa ${staves}`,.5+.3*(m.staff-1)/staves);
-      if(m.error)no(Error(m.error));if(m.xml)ok(m)};
-    p.postMessage({image:b});
+      if(m.text)text={strips:m.strips,job:words(m.strips,m.head).catch(e=>{console.warn('lyrics',e);return null})};
+      if(m.error)no(Error(m.error));if(m.xml)ok({xml:m.xml,...text})};
+    p.postMessage({image:b,fast:$('fast').checked});
   })}finally{clearInterval(clock)}
 }
 async function words(strips,head){
@@ -58,7 +61,7 @@ async function words(strips,head){
   const flat=d=>(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words)));
   try{
     await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
-    for(let i=0;i<strips.length;i++){stage(`Binabasa ang lyrics: hanay ${i+1} sa ${strips.length}`,.82+.14*i/strips.length);out.push(flat((await w.recognize(new Blob([strips[i].png],{type:'image/png'}),{},{blocks:true})).data))}
+    for(let i=0;i<strips.length;i++){out.push(flat((await w.recognize(new Blob([strips[i].png],{type:'image/png'}),{},{blocks:true})).data))}
     await w.setParameters({tessedit_pageseg_mode:'11'});const h=flat((await w.recognize(new Blob([head],{type:'image/png'}),{},{blocks:true})).data);
     return{out,h};
   }finally{w.terminate()}
@@ -123,10 +126,10 @@ $('again').onclick=()=>{$('done').hidden=$('look').hidden=true;$('pick').hidden=
 
 $('go').onclick=async()=>{
   if(!self.crossOriginIsolated||typeof SharedArrayBuffer==='undefined')return fail('Hindi kaya ng browser na ito ang pagbasa ng photo. Subukan ang bagong Chrome, Edge, o Safari.');
-  $('go').disabled=true;$('oops').hidden=$('done').hidden=true;$('pick').hidden=true;$('work').hidden=false;stage('Kinukuha ang tagabasa…',0);$('work').scrollIntoView({block:'nearest'});
+  $('go').disabled=true;$('oops').hidden=$('done').hidden=true;$('pick').hidden=true;$('work').hidden=false;wanted=true;stage('Kinukuha ang tagabasa…',0);$('work').scrollIntoView({block:'nearest'});
   try{
     const r=await read();xml=prepare(r.xml);sys=r.strips.map(s=>({...s,rows:[]}));verses=[];hist=[];pickd=null;let top={title:'',tempo:0};
-    try{const o=await words(r.strips,r.head);o.out.forEach((w,i)=>sys[i].rows=Lyrics.rows(w,sys[i]));top=topInfo(o.h)}catch(e){console.warn('lyrics',e)}
+    stage('Tinatapos ang lyrics…',.9);const o=await r.job;if(o){o.out.forEach((w,i)=>sys[i].rows=Lyrics.rows(w,sys[i]));top=topInfo(o.h)}
     const C={};sys.forEach(s=>C[s.rows.length]=(C[s.rows.length]||0)+1);const n=+Object.keys(C).filter(k=>+k).sort((a,b)=>C[b]-C[a]||b-a)[0]||0;
     verses=[...Array(n)].map((_,k)=>{const s=sys.find(s=>s.rows.length===n);return s.rows[k].s.map(y=>y.t+(y.more?'':' ')).join('').trim().slice(0,40)});
     $('verse').innerHTML=verses.map((t,i)=>`<option value="${i}">${i+1}. ${esc(t)}…</option>`).join('')+'<option value="-1">Walang lyrics</option>';$('vf').hidden=!n;

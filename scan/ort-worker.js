@@ -21,9 +21,12 @@ async function go(e){const{meta,arrays}=e.data;
     const s=sess[meta.model];if(!s)throw Error('no model '+meta.model);if(meta.op==='load')return reply({ok:1});
     const f={},used=[];
     for(const[n,v]of Object.entries(meta.inputs)){if(v.handle){f[n]=kept[v.handle];used.push(v.handle)}else{const u=arrays[v.i];f[n]=new ort.Tensor(v.type,new T[v.type](u.buffer,u.byteOffset,u.byteLength/T[v.type].BYTES_PER_ELEMENT),v.dims)}}
-    const r=await s.run(f);for(const h of used)delete kept[h];
+    // The decoder is handed the page again for every note. That part never changes, so do not copy it back out each time.
+    const same={},ask=meta.outputs||s.outputNames,step=meta.inputs.cache_len?Number(f.cache_len.data[0]):0;
+    if(step>1)for(const n of ask){const i='cache_in'+n.slice(9);if(n.startsWith('cache_out')&&f[i]&&f[i].dims[2]>1000)same[n]=meta.inputs[i].handle}
+    const r=await s.run(f,ask.filter(n=>!same[n])),stay=new Set(Object.values(same));for(const h of used)if(!stay.has(h))delete kept[h];
     let at=0;const outputs=[];
-    for(const n of meta.outputs||s.outputNames){const x=r[n];if(n.startsWith('cache_out')){kept[next]=x;outputs.push({handle:next++});continue}
+    for(const n of ask){if(same[n]){outputs.push({handle:same[n]});continue}const x=r[n];if(n.startsWith('cache_out')){kept[next]=x;outputs.push({handle:next++});continue}
       const u=new Uint8Array(x.data.buffer,x.data.byteOffset,x.data.byteLength);if(at+u.length>data.byteLength)throw Error('too large');
       new Uint8Array(data,at,u.length).set(u);outputs.push({at,bytes:u.length,type:x.type,dims:[...x.dims]});at+=u.length+(-u.length&7)}
     reply({outputs});

@@ -2,6 +2,7 @@
 import json, xml.etree.ElementTree as ET
 import cv2, numpy as np
 from homr.main import detect_staffs_in_image, ProcessingConfig
+from homr.model import MultiStaff
 from homr.system_repair import repair_systems
 from homr.staff_parsing import parse_staffs
 from homr.transformer.configs import Config
@@ -14,16 +15,11 @@ def clean(g):
     lo = np.percentile(n, 1)
     return (np.clip((n - lo) / max(.05, .97 - lo), 0, 1) * 255).astype(np.uint8)
 
-def read_sheet(path, step):
+def read_sheet(path, step, fast=False):
     cfg = ProcessingConfig(False, False, False, False, -1, False, False, False, False)
     step("staff")
     multi, image, debug, _, _, back = detect_staffs_in_image(path, cfg)
     multi = repair_systems(debug, multi)
-    step("notes", sum(len(m.staffs) for m in multi))
-    conf = Config(); conf.use_gpu_inference = False; conf.use_coreml_encoder = False
-    parts = parse_staffs(debug, multi, image, selected_staff=-1, config=conf, page_to_input_image=back)
-    xml = ET.tostring(generate_xml(XmlGeneratorArguments(None, None, None), parts, ""), encoding="unicode")
-
     gray = cv2.imread(path, cv2.IMREAD_GRAYSCALE); H, W = gray.shape
     def line(staff):  # staff edges in photo coordinates
         out = []
@@ -52,4 +48,11 @@ def read_sheet(path, step):
     x, top, _ = systems[0][0]; y = int(max(20, top.min() - 2))
     head = clean(gray[max(0, y - int(strips[0]["unit"] * 34)):y, max(0, int(x.min() - 20)):int(x.max() + 20)])
     head = cv2.resize(head, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
-    return xml, strips, cv2.imencode(".png", head)[1].tobytes()
+    step("text", 0, strips, cv2.imencode(".png", head)[1].tobytes())
+    if fast:  # only the top staff of each system: the melody
+        multi = [MultiStaff([m.staffs[0]], []) for m in multi]
+    step("notes", sum(len(m.staffs) for m in multi))
+    conf = Config(); conf.use_gpu_inference = False; conf.use_coreml_encoder = False
+    parts = parse_staffs(debug, multi, image, selected_staff=-1, config=conf, page_to_input_image=back)
+    xml = ET.tostring(generate_xml(XmlGeneratorArguments(None, None, None), parts, ""), encoding="unicode")
+    return xml

@@ -108,8 +108,11 @@ a.pick{color:#fff}
 #sHead h1{font-size:28px}
 .stats{display:flex;gap:28px}.stats b{display:block;font-size:24px;font-weight:800;line-height:1.1}.stats div:first-child b{color:var(--maroon)}.stats span{font-size:14px;color:var(--muted)}
 #sFoot{padding:0 var(--gap) max(20px,env(safe-area-inset-bottom));display:grid;gap:12px;width:100%;max-width:700px;margin:auto}
-#setBtn{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;font-size:17px;font-weight:600;border-bottom:1px solid var(--tint)}
-#setBtn svg{color:var(--maroon)}#setBtn small{font-weight:500}
+#sRow{display:flex;gap:16px;border-bottom:1px solid var(--tint);border-top:1px solid var(--tint)}
+.sw,#setBtn{flex:1;display:flex;align-items:center;gap:10px;min-height:58px;font-size:17px;font-weight:600;line-height:1.15;cursor:pointer}
+.sw small,#setBtn small{display:block;font-weight:500}#setBtn{justify-content:flex-end}#setBtn svg{color:var(--maroon)}
+.sw input{position:absolute;opacity:0;width:44px;height:44px}.sw i{flex:none;width:46px;height:28px;border-radius:14px;background:#b99aa3;position:relative}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked+i{background:var(--maroon)}.sw input:checked+i::after{left:21px}.sw input:focus-visible+i{outline:3px solid var(--maroon);outline-offset:2px}
 #msg{padding:6px var(--gap);text-align:center;font-weight:600}#msg:empty{display:none}
 #panel{display:none}
 #live{display:none}
@@ -162,7 +165,8 @@ body:not(.run) #cur{display:none}
 /* Result */
 #p-resulta .in{gap:16px}
 .big{text-align:center;color:var(--maroon);font-size:88px;font-weight:800;line-height:.95}
-#tip{text-align:center;color:var(--muted);font-size:17px}
+#praise{text-align:center;font-size:20px;font-weight:700}#tip{color:var(--muted);padding:6px 0}
+#how summary{text-align:center;min-height:44px;padding-top:10px}#how #todo span{color:var(--muted)}
 #parts{display:grid;gap:10px}#parts div{display:grid;grid-template-columns:70px 1fr 48px;gap:12px;align-items:center;font-size:17px;font-weight:700}#parts span:last-child{text-align:right}
 #parts i{height:20px;border-radius:10px;background:var(--tint);overflow:hidden}#parts i i{display:block;height:100%;background:var(--maroon)}
 #lag{padding:0}
@@ -252,7 +256,7 @@ dialog>div{padding:24px 24px max(24px,env(safe-area-inset-bottom));display:grid}
 .quiet #gauge{visibility:hidden}
 /* Not signed in: only the song to try */
 #join{display:none}.guest #join{display:grid}
-.guest :is(#resMore,#how,#more,.stats){display:none}
+.guest :is(#resMore,#todo,#more,.stats){display:none}
 body.guest #tabs{display:none!important}
 /* Own songs, kept apart from the shared ones */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -260,3 +264,6 @@ body.guest #tabs{display:none!important}
 .rows small svg.i{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 #ownTag{display:flex;align-items:center;gap:4px;color:var(--maroon);font-weight:600}#ownTag svg{width:16px;height:16px}
 #p-kanta .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*var(--gap));padding:2px var(--gap);scrollbar-width:none}#p-kanta .chip{flex:none;padding:0 12px}
+/* Beginner: note names over the staff, the one to sing in gold */
+.sol rect{fill:transparent}.sol text{font:700 15px "Baloo 2",sans-serif;fill:var(--maroon);text-anchor:middle}
+.sol.now rect{fill:var(--gold)}.sol.now text{fill:var(--ink)}.sol.now{transform-box:fill-box;transform-origin:50% 100%;transform:scale(1.35)}

@@ -266,5 +266,36 @@ window.Score = (() => {
     for (const p of all(d.documentElement, 'part-list > part-group')) p.remove();
     return new XMLSerializer().serializeToString(d);
   }
-  return { open, parse, only };
+  // For beginners: one staff with just the notes to sing. used: ids of those notes
+  function melody(xml, part, used, voice) {
+    const d = new DOMParser().parseFromString(only(xml, [part]), 'text/xml'), p = kid(d.documentElement, 'part'); let staff = '1';
+    for (const n of all(p, 'note')) if (used.has(n.getAttribute('id'))) { staff = txt(n, 'staff') || '1'; break; }
+    for (const m of kids(p, 'measure')) {
+      const keep = []; let pos = 0, last = 0, group = null;
+      for (const e of [...m.children]) {
+        const t = e.localName, dur = +txt(e, 'duration') || 0;
+        if (t === 'note') {
+          const chord = kid(e, 'chord'), at = chord ? last : pos; if (!chord && !kid(e, 'grace')) { last = pos; pos += dur; }
+          e.remove(); if (kid(e, 'grace')) continue;
+          const rest = kid(e, 'rest') && (txt(e, 'voice') || '1') === voice;
+          if (used.has(e.getAttribute('id')) || rest) { chord?.remove(); for (const x of kids(e, 'staff')) x.remove(); keep.push({ e, at, dur, rest }); }
+        } else if (t === 'backup') { pos -= dur; e.remove(); } else if (t === 'forward') { pos += dur; e.remove(); }
+        else if (t === 'attributes') {
+          for (const x of [...e.children]) { const n = x.getAttribute('number'); if (x.localName === 'staves' || n && n !== staff && /clef|key|time|staff-details/.test(x.localName)) x.remove(); else if (/clef|key|time/.test(x.localName)) x.removeAttribute('number'); }
+          e.remove(); if (e.children.length) keep.push({ e, at: pos, dur: 0 });
+        } else if (t === 'barline') { e.remove(); keep.push({ e, at: 1e9, dur: 0, end: e.getAttribute('location') !== 'left' }); }
+        else if (t !== 'print') e.remove();
+      }
+      const bars = keep.filter(k => k.at === 1e9), L = keep.filter(k => k.at < 1e9).map((k, i) => ({ ...k, i })).sort((a, b) => a.at - b.at || a.dur - b.dur || a.i - b.i); let cur = 0;
+      for (const b of bars) if (!b.end) m.append(b.e);
+      L.forEach((k, i) => {
+        if (k.dur && k.at < cur - 1e-6 || k.rest && L.some(x => !x.rest && x.dur && x.at < k.at + k.dur - 1e-6 && x.at + x.dur > k.at + 1e-6)) return;
+        if (k.at > cur + 1e-6) { const f = d.createElement('forward'), u = d.createElement('duration'); u.textContent = k.at - cur; f.append(u); m.append(f); cur = k.at; }
+        m.append(k.e); cur += k.dur;
+      });
+      for (const b of bars) if (b.end) m.append(b.e);
+    }
+    return new XMLSerializer().serializeToString(d);
+  }
+  return { open, parse, only, melody };
 })();

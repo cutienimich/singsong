@@ -256,7 +256,9 @@ async function start(mode){
       mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     }catch(e){
       $('msg').textContent=e&&e.name=='NotFoundError'?'Walang nakitang mic. Isaksak muna ang mic.':'Hindi mabuksan ang mic. Payagan ito sa browser, saka ulitin.';return}
-    an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);ctx.createMediaStreamSource(mic).connect(an);
+    an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);
+    // A moving mic rumbles below the voice and rubs above it: keep only where the sung note is
+    let w=ctx.createMediaStreamSource(mic);for(const[t,f,q]of[['highpass',80,-5.33],['highpass',80,2.33],['lowpass',1400,-3.01]]){const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;w.connect(b);w=b}w.connect(an);
   }
   if(!Object.keys(smp).length)$('msg').textContent='Nilo-load ang piano…';
   if(!await ready){ready=loadPiano();if(!await ready)noPiano=true}
@@ -340,7 +342,9 @@ function frame(now){
   }else if(R.mode!='listen'&&now-R.ts>15){
     R.ts=now;let m=null,e=0;const late=R.mode=='sing'?.06:0;const sb=T<0?R.from-1:song.beat(Math.max(0,T-(R.mode=='sing'?.06:0))*R.rate+song.sec(R.from));
     if(R.mode=='demo'){m=T>=0?demoPitch(sb):null;e=m==null?0:.1}else{an.getFloatTimeDomainData(buf);m=pitch(buf,ctx.sampleRate);for(let k=1024;k<2048;k++)e+=buf[k]*buf[k];e=Math.sqrt(e/1024)}
-    if(T>-.6)R.F.push({t:T-late,p:m,e});
+    // A bump is a very short sound with silence before it, not a note
+    if(m!=null){R.vn=(R.vn||0)+1;R.va??=T}else if(R.va!=null){if(T-R.va<.1&&R.va-(R.vz??-9)>.08)for(let j=R.F.length-1;j>=0&&R.F[j].p!=null;j--)R.F[j].p=null;else R.vz=T;R.va=null;R.vn=0}
+    if(T>-.6)R.F.push({t:T-late,p:m,e});if(R.mode=='sing'&&R.vn<3)m=null;
     const i=at(notes,Math.max(sb,R.from));let diff=null;R.raw=m;
     if(m!=null&&i>=0){diff=m-midi(notes[i]);diff-=12*Math.round(diff/12);m=midi(notes[i])+diff}else if(song.vr)m=null;
     R.m=m;

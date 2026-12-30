@@ -28,6 +28,7 @@ Bago magsimula, tinutugtog ng piano ang huling linya ng kanta (16 bilang, o 8) p
 - `account.js`: login at account (Firebase Authentication).
 - `firebase-config.js`: Firebase project. Habang `null`, nakatago ang account button.
 - `scan/`: pagbasa ng photo, sa browser mismo. `reader.py` at `lyrics.js` ang sariling code; `homr.zip` ang homr na walang binago; `models/` ang AI models nito. Kailangan ng headers sa `vercel.json`.
+- `songs/`: mga kantang kasama (katutubo o malaya nang gamitin), sariling simpleng areglo ng piano. Idagdag sa `BOOK` ng `app.js` ang bago.
 - `piano/`: recording ng piano, isang file bawat 3 semitone. Pangalan ng file = MIDI number.
 
 ## I-publish

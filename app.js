@@ -484,12 +484,19 @@ function save(){
   $('oBpm').textContent=pc;$('oKey').textContent=k;$('oIntro').textContent=i;$('setSum').textContent=`${pc} · ${k}`;$('sing').textContent=l<0?'Kumanta':`Kantahin ang linya ${l+1}`;
   for(const b of document.querySelectorAll('[data-s]'))b.disabled=stepTo(b.dataset.s,+b.dataset.d)==null;
   try{const v=JSON.parse(localStorage.kanta||'[]');localStorage.kanta=JSON.stringify(ids.map((i,j)=>song.vr&&j<3?v[j]??null:get(i)))}catch(e){}
-  if(song.vr){song.rec.bpm=$('bpm').value;song.rec.key=$('key').value;clearTimeout(save.t);const r=song.rec;save.t=setTimeout(()=>{if(!gone.has(r.id))shelf.put(r)},400)}
+  if(song.vr){song.rec.bpm=$('bpm').value;song.rec.key=$('key').value;clearTimeout(save.t);if(song.rec.book){try{localStorage['set-'+song.id]=JSON.stringify({bpm:song.rec.bpm,key:song.rec.key})}catch(e){}return}const r=song.rec;save.t=setTimeout(()=>{if(!gone.has(r.id))shelf.put(r)},400)}
 }
 function stepTo(i,d){ // the next value of a setting, or null at the end
   const e=$(i);
   if(i=='bpm'){const v=Math.max(+e.min,Math.min(+e.max,Math.round((Math.round(e.value/song.base*20)+d)*song.base/20)));return v===+e.value?null:v}
   const o=e.options[e.selectedIndex+(i=='key'&&song.vr?-d:d)];return o?o.value:null; // uploaded songs list their keys from high to low
+}
+
+// ---- Songs that come with the app: traditional, free to use. The sheet is fetched when opened. ----
+const BOOK=[['bahay-kubo','Bahay Kubo'],['leron-leron-sinta','Leron Leron Sinta'],['happy-birthday','Happy Birthday'],['jingle-bells','Jingle Bells'],['mary-little-lamb','Mary Had a Little Lamb'],['old-macdonald','Old MacDonald'],['row-row','Row, Row, Row Your Boat'],['london-bridge','London Bridge'],['are-you-sleeping','Are You Sleeping']].map(([f,title])=>({id:'b-'+f,file:f,title}));
+async function bookRec(id){
+  const b=BOOK.find(b=>b.id===id);if(!b)return null;const r=await fetch(`songs/${b.file}.musicxml`).catch(()=>null);if(!r||!r.ok)throw Error('net');
+  let o={};try{o=JSON.parse(localStorage['set-'+id]||'{}')}catch(e){}return{id,title:b.title,xml:await r.text(),book:true,bpm:o.bpm,key:o.key};
 }
 
 // ---- Songs and tries kept in this browser ----
@@ -504,7 +511,7 @@ function use(s){ // put a song on the stand
   const b=$('bpm');b.min=s.vr?Math.max(20,Math.round(s.base*.4)):40;b.max=Math.max(+b.min+20,Math.round(s.base*1.5));b.step=1;b.value=s.base;
   $('key').innerHTML=s.vr?[...Array(13)].map((_,i)=>{const v=6-i;return`<option value="${v}"${v?'':' selected'}>${v?(v>0?'+':'−')+Math.abs(v):'Orihinal'}</option>`}).join(''):twKeys;
   $('part').innerHTML='<option value="-1">Buong kanta</option>'+s.lines.map((l,i)=>`<option value="${i}">${i+1}. ${esc(l.name)}</option>`).join('');
-  $('songName').textContent=s.title;$('sheet').setAttribute('aria-label','Music sheet ng '+s.title);$('lineBtn').hidden=$('delSong').hidden=!s.vr;$('delSong').textContent='Burahin ang kanta';delete $('delSong').dataset.sure;
+  $('songName').textContent=s.title;$('sheet').setAttribute('aria-label','Music sheet ng '+s.title);$('lineBtn').hidden=$('delSong').hidden=!s.vr||!!s.rec.book;$('delSong').textContent='Burahin ang kanta';delete $('delSong').dataset.sure;
   if(s.vr){set('bpm',s.rec.bpm);set('key',s.rec.key)}
   else try{const v=JSON.parse(localStorage.kanta);ids.forEach((i,j)=>set(i,v[j]))}catch(e){}
   try{localStorage.lastSong=s.id}catch(e){}
@@ -530,13 +537,13 @@ function review(first){
   $('rvInfo').innerHTML=s.info.map(w=>`<li>${esc(w)}</li>`).join('');
   $('review').hidden=false;$('paper').scrollTo({top:0});
 }
-const busy=t=>{for(const i of['songMsg','msg']){$(i).textContent=t||'';$(i).classList.toggle('ok',!!t)}$('pages').inert=!!t};
-const oops=e=>e.user?e.message:e.message=='net'?'Hindi ma-load ang tagaguhit. Tingnan ang internet, saka subukan ulit.':'Hindi mabasa ang sheet na ito. Subukan i-export ulit bilang MusicXML.';
+const busy=t=>{for(const i of['songMsg','msg','listMsg']){$(i).textContent=t||'';$(i).classList.toggle('ok',!!t)}$('pages').inert=!!t};
+const oops=e=>e.user?e.message:e.message=='net'?'Hindi mabuksan. Tingnan ang internet, saka ulitin.':'Hindi mabasa ang sheet na ito. Subukan i-export ulit bilang MusicXML.';
 let opening=null;
-const openRec=(rec,first,quiet)=>opening=(async()=>{ // resolves to true when the song is on the stand
-  busy('Binabasa ang sheet…');const prev=song;
-  try{await new Promise(r=>setTimeout(r,30));const s=build(rec);await loadVerovio();use(s);busy();if(first){go('awit');review(first)}return true}
-  catch(e){console.warn(e);if(song!==prev)use(prev);busy();if(quiet)return false;$(page==='awit'?'msg':'songMsg').textContent=oops(e);if(page!=='awit')go('dagdag',1,1);return false}
+const openRec=(rec,first,quiet)=>opening=(async()=>{ // rec, or the id of a song that comes with the app; resolves to true when it is on the stand
+  busy('Binubuksan ang kanta…');const prev=song;
+  try{await new Promise(r=>setTimeout(r,30));if(typeof rec=='string')rec=await bookRec(rec);const s=build(rec);await loadVerovio();use(s);busy();if(first){go('awit');review(first)}return true}
+  catch(e){console.warn(e);if(song!==prev)use(prev);busy();if(quiet)return false;const m=page==='awit'?'msg':page==='dagdag'?'songMsg':'listMsg';$(m).textContent=oops(e);if(m==='listMsg')go('kanta',0,1);return false}
 })();
 async function upload(file){
   if(!file||run||fixing)return;go('dagdag');
@@ -548,6 +555,7 @@ async function upload(file){
 }
 async function openSong(id){
   if(id===song.id)return true;if(id==='twinkle'){use(twinkle);return true}
+  if(BOOK.some(b=>b.id===id))return openRec(id);
   const r=lib.find(r=>r.id===id)?.rec;return r?openRec(r):false;
 }
 async function openTake(t){
@@ -567,7 +575,7 @@ function go(p,swap,keep){ // show a page now; the address follows, so Back works
     if(run&&p!=='awit'){run.page='gone';end(false)}if(fixing&&p!=='awit')stopFix(true);
     page=p;document.body.dataset.p=p;for(const q of PAGES)$('p-'+q).hidden=q!==p;
     for(const a of $('tabs').querySelectorAll('a')){const on=a.hash==='#'+p||a.hash==='#kanta'&&['dagdag','awit','resulta','nota'].includes(p);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
-    $('p-'+p).scrollTop=0;if(!keep){$('songMsg').textContent='';}
+    $('p-'+p).scrollTop=0;if(!keep)$('songMsg').textContent=$('listMsg').textContent='';
     if(p==='awit')draw();if(p==='progreso')prSong=null;if(['home','kanta','progreso'].includes(p))refresh();
   }
   if(location.hash!=='#'+p)history[swap?'replaceState':'pushState'](null,'','#'+p);
@@ -578,7 +586,7 @@ addEventListener('popstate',fromHash);
 // Songs with how they have been going. Demo tries do not count.
 async function refresh(){
   const[L,T]=[await shelf.all(),await takes.every()];all=T;
-  lib=[{id:'twinkle',title:twinkle.title,added:0},...L.filter(r=>!gone.has(r.id)).map(r=>({id:r.id,title:r.title,added:r.added||0,rec:r}))].map(s=>{const t=T.filter(t=>t.song===s.id&&t.mode!=='demo'),f=t.filter(t=>+t.part<0);
+  lib=[{id:'twinkle',title:twinkle.title,added:0},...BOOK.map(b=>({id:b.id,title:b.title,added:0})),...L.filter(r=>!gone.has(r.id)).map(r=>({id:r.id,title:r.title,added:r.added||0,rec:r}))].map(s=>{const t=T.filter(t=>t.song===s.id&&t.mode!=='demo'),f=t.filter(t=>+t.part<0);
     return{...s,n:t.length,last:t[0]?.at||0,best:f.length?Math.max(...f.map(t=>t.pc)):null}});
   if(page==='kanta')showSongs();if(page==='home')showHome();if(page==='progreso')showProgress();
   const s=lib.find(s=>s.id===song.id);$('stBest').textContent=s&&s.best!=null?s.best+'%':'–';$('stN').textContent=s&&s.n?s.n+(s.n>1?' beses':' beses'):'Hindi pa';
@@ -666,6 +674,6 @@ mini($('loginMini'),twinkle);
 let want,seen;try{want=localStorage.lastSong;seen=localStorage.seen||want||localStorage.kanta}catch(e){}
 use(twinkle);
 const first=location.hash.slice(1)||(seen?'home':'login');
-if(want&&want!=='twinkle')shelf.all().then(async l=>{const r=l.find(r=>r.id===want);if(r&&await openRec(r,false,true)&&page==='home')showHome()});
+if(want&&want!=='twinkle')shelf.all().then(async l=>{const r=BOOK.some(b=>b.id===want)?want:l.find(r=>r.id===want);if(r&&await openRec(r,false,true)&&page==='home')showHome()});
 go(first,1);
 }

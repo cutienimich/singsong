@@ -95,6 +95,7 @@ header>*:not(.sky){position:relative}
 #voice{fill:var(--star);stroke:var(--ink);stroke-width:1.2}
 .sel{fill:#eef1ff}
 #count{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:130px;border-radius:50%;background:var(--sky);color:var(--star);display:grid;place-items:center;font:700 80px/1 "Baloo 2",sans-serif;pointer-events:none}
+#count.up{position:absolute;top:auto;bottom:14px;transform:translate(-50%,0);width:76px;height:76px;font-size:46px}
 </style>
 <main id="paper" tabindex="0" aria-label="Music sheet"><section id="res" hidden aria-label="Resulta">
 <strong id="score"></strong><p id="tip"></p><div id="bars"></div><button class="go" id="again"></button><button class="go" id="close">Isara</button>
@@ -125,6 +126,7 @@ small a{color:inherit}
 <label>Key<select id="key" autocomplete="off"><option>G</option><option>A</option><option value="Bb">B♭</option><option selected>C</option><option>D</option><option>F</option></select></label>
 <label>Bahagi<select id="part"><option value="-1">Buong kanta</option></select></label>
 <label>Higpit<select id="tol"><option value="1">Madali</option><option value=".6" selected>Normal</option><option value=".35">Mahigpit</option></select></label>
+<label>Simula<select id="intro"><option value="line" selected>Intro: huling linya</option><option value="click">Bilang lang</option></select></label>
 <button id="lineBtn" hidden>Palitan ang linya</button>
 <label class="ck"><input type="checkbox" id="guide" checked>Gabay na tono</label>
 <label class="ck"><input type="checkbox" id="piano" checked>Piano</label>

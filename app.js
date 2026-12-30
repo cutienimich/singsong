@@ -238,24 +238,40 @@ async function start(mode){
   if(!await ready){ready=loadPiano();if(!await ready)noPiano=true}
   if(!run)begin(mode);
 }
+// Church-style intro: the piano plays the end of the song (8 counts or a little more, in whole measures),
+// so everyone has the key and the tempo. A pickup is left room, so the first word still falls on its beat.
+function introOf(c){
+  const M=song.measures;if(!M)return[song.total-8,song.total];
+  const up=M[0].len<M[0].full-.06?M[0].len:0,z=M[M.length-1],e=song.total-(up&&z.len>z.full-.06?up:0);
+  let i=M.length;while(i>0&&(e-(i<M.length?M[i].b:e)+up)/c.q<7.9)i--;
+  return[M[i].b,e];
+}
 function begin(mode){
   const l=song.lines[+$('part').value],from=l?l.from:0,to=l?l.to:song.total,rate=+$('bpm').value/song.base,c=song.count(from),cs=c.q*(song.sec(from+.01)-song.sec(from))/.01/rate;
   res=[];pts=[];scr=-1;
-  run={mode,from,to,rate,cs,cn:c.n,pos:from,st:notes.map(()=>[]),next:notes.findIndex(n=>n.b>=from-1e-6),ts:0,ev:[],e:0};
+  run={mode,from,to,rate,cs,cn:c.n,pos:from,intro:null,st:notes.map(()=>[]),next:notes.findIndex(n=>n.b>=from-1e-6),ts:0,ev:[],e:0};
   run.t=b=>(song.sec(b)-song.sec(from))/rate;
   $('paper').scrollTop=0;
   try{draw()}catch(e){run=null;stopMic();$('msg').textContent='Hindi maiguhit ang sheet na ito.';return}
   const inside=n=>n.b>=from-1e-6&&n.b<to-1e-6;
   if(mode=='listen'||$('guide').checked)for(const n of notes)if(inside(n))run.ev.push({b:n.b,len:n.len,m:midi(n),v:.8});
   if($('piano').checked)for(const h of song.chords)if(inside(h))for(const m of h.midis)run.ev.push({b:h.b,len:h.len,m:m+shift(),v:song.vr?.26:.34});
-  run.ev.sort((a,b)=>a.b-b.b);
+  for(const e of run.ev){e.t=run.t(e.b);e.d=run.t(e.b+e.len)-e.t}
+  let lead=c.n*cs;
+  if($('intro').value=='line'&&!l){ // steady, at the tempo the song starts in
+    const[a,z]=introOf(c),q=cs/c.q,put=(n,m,v)=>{if(n.b>=a-1e-6&&n.b<z-1e-6)run.ev.push({t:(n.b-z)*q,d:(Math.min(z,n.b+n.len)-n.b)*q,m,v})};
+    lead=(z-a)*q;run.intro=true;run.cn=Math.round(lead/cs);
+    for(const n of notes)put(n,midi(n),.8);for(const h of song.chords)for(const m of h.midis)put(h,m+shift(),song.vr?.26:.34);
+  }
+  run.ev.sort((a,b)=>a.t-b.t);
   out=ctx.createGain();out.gain.value=.8;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=8;const wet=ctx.createGain();wet.gain.value=.22;out.connect(lim);out.connect(hall()).connect(wet).connect(lim);lim.connect(ctx.destination);
-  run.t0=ctx.currentTime+.2+c.n*cs;
-  for(let i=0;i<c.n;i++)tick(run.t0-(c.n-i)*cs,!i);
+  run.t0=ctx.currentTime+.2+lead;
+  if(!run.intro)for(let i=0;i<c.n;i++)tick(run.t0-(c.n-i)*cs,!i);
   $('stop').hidden=false;for(const i of['sing','listen','demo'])$(i).hidden=true;
   $('opt').inert=true;$('songBtn').disabled=true;$('review').hidden=true;
   $('who').textContent=mode=='demo'?'Demo':'Ikaw';
-  $('msg').textContent=mode=='sing'?'Naka-on ang mic. Mag-headphones para tama ang basa.':mode=='demo'?'Gawa-gawang boses ito, hindi ikaw.':'Makinig. Sundan ang nota.';
+  run.msg=mode=='sing'?'Naka-on ang mic. Mag-headphones para tama ang basa.':mode=='demo'?'Gawa-gawang boses ito, hindi ikaw.':'Makinig. Sundan ang nota.';
+  $('msg').textContent=run.intro?'Intro muna. Kunin ang tono, pumasok pagkatapos ng 1.':run.msg;$('count').classList.toggle('up',!!run.intro);
   if(noPiano&&!Object.keys(smp).length)$('msg').textContent+=' Hindi na-load ang piano, kaya simpleng tunog muna.';
   requestAnimationFrame(frame);
 }
@@ -274,8 +290,8 @@ function frame(now){
   R.off=R.off==null||Math.abs(off-R.off)>.12?off:R.off+(off-R.off)*.04;
   const T=now/1000-R.off-R.t0,b=T<0?R.from-1e-3:song.beat(T*R.rate+song.sec(R.from));R.pos=Math.max(b,R.from);
   const real=ctx.currentTime-R.t0; // queue sounds a second ahead
-  while(R.e<R.ev.length&&R.t(R.ev[R.e].b)<real+1){const e=R.ev[R.e++],t=R.t(e.b);if(t>real-.05)tone(e.m,Math.max(ctx.currentTime,R.t0+t),Math.max(.05,(R.t(e.b+e.len)-t)*.98),e.v,e.v>.5?.16:.3)}
-  const cd=$('count');cd.hidden=T>=0;if(T<0)cd.textContent=Math.min(R.cn,Math.ceil(-T/R.cs));
+  while(R.e<R.ev.length&&R.ev[R.e].t<real+1){const e=R.ev[R.e++];if(e.t>real-.05)tone(e.m,Math.max(ctx.currentTime,R.t0+e.t),Math.max(.05,e.d*.98),e.v,e.v>.5?.16:.3)}
+  const cd=$('count');cd.hidden=T>=0;if(T>=0&&R.intro){R.intro=null;$('msg').textContent=R.msg}if(T<0)cd.textContent=Math.min(R.cn,Math.ceil(-T/R.cs));
   const p=Math.min(Math.max(b,R.from),R.to-.001);
   if(R.mode!='listen'&&now-R.ts>28){
     R.ts=now;let m=null;const sb=T<0?R.from-1:song.beat(Math.max(0,T-(R.mode=='sing'?.06:0))*R.rate+song.sec(R.from));
@@ -362,7 +378,7 @@ function result(R){
 function pick(k){$('part').value=k;res=[];pts=[];save();draw();const{s}=view.xy(song.lines[k]?.from||0);$('paper').scrollTo({top:Math.max(0,s.y-20)})}
 
 // ---- Wiring ----
-const ids=['bpm','key','part','tol','guide','piano','loop'];
+const ids=['bpm','key','part','tol','guide','piano','loop','intro'];
 const get=i=>$(i).type=='checkbox'?$(i).checked:$(i).value,set=(i,v)=>{if(v==null)return;if($(i).type=='checkbox')$(i).checked=v;else $(i).value=v};
 function save(){
   $('bv').textContent=$('bpm').value+' bpm';

@@ -29,6 +29,10 @@
 <symbol id="i-high" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
 <symbol id="i-hit" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
 <symbol id="i-miss" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+<symbol id="i-early" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-late" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+<symbol id="i-short" viewBox="0 0 24 24"><path d="M4 7v10M4 12h7M15 12h.1M20 12h.1"/></symbol>
+<symbol id="i-long" viewBox="0 0 24 24"><path d="M4 7v10M4 12h16M16 8l4 4-4 4"/></symbol>
 <symbol id="i-sort" viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h5"/></symbol>
 </defs></svg>
 
@@ -89,8 +93,9 @@
 <section class="pg" id="p-resulta" hidden aria-label="Resulta"><div class="in">
 <div class="top"><a class="back" href="#awit" aria-label="Isara"><svg class="i"><use href="#i-x"/></svg></a><h2 id="resT"></h2></div>
 <div><div class="big" id="score"></div><p id="tip"></p></div>
-<div id="bars"></div>
+<div id="parts"></div><p id="lag" class="empty" hidden></p>
 <div class="box"><h2><svg class="i"><use id="fixU" href="#i-low"/></svg><span id="fixT"></span></h2><button class="b gold" id="again"></button><details id="how"><summary>Paano?</summary><ul id="todo"></ul></details></div>
+<div><h2>Bawat linya</h2><div id="bars"></div></div>
 <div class="box" id="join"><h2>Gusto mo pa?</h2><p>Mag-login para sa ibang kanta, bawat nota, at progreso mo.</p><button class="b solid" id="joinBtn">Mag-login</button></div>
 <div class="two" id="resMore"><a class="b line" href="#nota" id="toNotes">Bawat nota</a><button class="b line" id="hear">Pakinggan</button></div>
 </div></section>
@@ -120,7 +125,7 @@
 
 <section class="pg" id="p-tungkol" hidden aria-label="Tungkol sa SingSong"><div class="in">
 <div class="top"><button class="back" id="abBack" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></button><h2>Tungkol sa SingSong</h2></div>
-<p>SingSong v2.1. Tono at score lang ang sine-save, hindi ang boses mo. Nasa browser na ito lang ang mga kanta at take.</p><p>Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas. Guhit ng sheet: <a href="https://www.verovio.org">Verovio</a>.</p><p>Ang mga kantang kasama ay lumang awit na malayang gamitin. Happy Birthday: Patty at Mildred Hill. Jingle Bells: James Pierpont. Silent Night: Franz Gruber, salin ni John Young. Amazing Grace: John Newton.</p>
+<p>SingSong v2.2. Tono at score lang ang sine-save, hindi ang boses mo. Nasa browser na ito lang ang mga kanta at take.</p><p>Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas. Guhit ng sheet: <a href="https://www.verovio.org">Verovio</a>.</p><p>Ang mga kantang kasama ay lumang awit na malayang gamitin. Happy Birthday: Patty at Mildred Hill. Jingle Bells: James Pierpont. Silent Night: Franz Gruber, salin ni John Young. Amazing Grace: John Newton.</p>
 </div></section>
 
 </div>
@@ -149,6 +154,7 @@
 </div></dialog>
 
 <script defer src="score.js"></script>
+<script defer src="rate.js"></script>
 <script defer src="app.js"></script>
 <script type="module" src="account.js"></script>
 </body>

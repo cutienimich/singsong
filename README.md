@@ -6,6 +6,7 @@ Kasama na ang Twinkle Twinkle Little Star para subukan. Puwedeng mag-upload ng s
 
 ## Mga bersyon
 
+- **v2.2**: bagong score: Tono 50%, Tiyempo 25%, Haba 25%. Nakikita kung nauna, huli, kulang, o sobra ang nota.
 - **v2.1**: 13 kanta na mapipili. Login muna bago ang buong app; Twinkle lang ang masusubukan ng hindi naka-login.
 - **v2.0**: bagong itsura (maroon na leather) at hiwalay na mga pahina: login, home, mga kanta (hanap at ayos), kanta, resulta, bawat nota, progreso, account. Kusang nase-save ang score.
 - **v1.5**: pagbasa ng photo ng sheet (nota at lyrics), upload ng MusicXML, account, intro na 16 bilang, mas buong tunog ng piano.
@@ -25,6 +26,7 @@ Bago magsimula, tinutugtog ng piano ang huling linya ng kanta (16 bilang, o 8) p
 
 - `index.html`: mga pahina. `style.css`: itsura. `leather.jpg`: sariling gawang texture. Walang build step, walang server.
 - `app.js`: laro at mga pahina (guhit, tugtog, mic, score, report, mga kanta).
+- `rate.js`: bilang ng score. Numero lang ang tinitingnan: oras, tono, at lakas.
 - `score.js`: tagabasa ng MusicXML. Eksaktong nota at oras, isinusulat nang buo ang repeat, D.C., at D.S.
 - `account.js`: login at account (Firebase Authentication).
 - `firebase-config.js`: Firebase project. Habang `null`, nakatago ang account button.

@@ -493,7 +493,7 @@ function stepTo(i,d){ // the next value of a setting, or null at the end
 }
 
 // ---- Songs that come with the app: traditional, free to use. The sheet is fetched when opened. ----
-const BOOK=[['bahay-kubo','Bahay Kubo'],['leron-leron-sinta','Leron Leron Sinta'],['happy-birthday','Happy Birthday'],['jingle-bells','Jingle Bells'],['mary-little-lamb','Mary Had a Little Lamb'],['old-macdonald','Old MacDonald'],['row-row','Row, Row, Row Your Boat'],['london-bridge','London Bridge'],['are-you-sleeping','Are You Sleeping']].map(([f,title])=>({id:'b-'+f,file:f,title}));
+const BOOK=[['bahay-kubo','Bahay Kubo'],['leron-leron-sinta','Leron Leron Sinta'],['sitsiritsit','Sitsiritsit'],['happy-birthday','Happy Birthday'],['jingle-bells','Jingle Bells'],['mary-little-lamb','Mary Had a Little Lamb'],['old-macdonald','Old MacDonald'],['row-row','Row, Row, Row Your Boat'],['london-bridge','London Bridge'],['are-you-sleeping','Are You Sleeping'],['silent-night','Silent Night'],['amazing-grace','Amazing Grace']].map(([f,title])=>({id:'b-'+f,file:f,title}));
 async function bookRec(id){
   const b=BOOK.find(b=>b.id===id);if(!b)return null;const r=await fetch(`songs/${b.file}.musicxml`).catch(()=>null);if(!r||!r.ok)throw Error('net');
   let o={};try{o=JSON.parse(localStorage['set-'+id]||'{}')}catch(e){}return{id,title:b.title,xml:await r.text(),book:true,bpm:o.bpm,key:o.key};

@@ -503,16 +503,10 @@ function stopFix(quiet){if(!fixing)return;const stay=fixing.stay;clearTimeout(fi
 const ids=['bpm','key','part','tol','guide','piano','loop','intro','easy'];
 const get=i=>$(i).type=='checkbox'?$(i).checked:$(i).value,set=(i,v)=>{if(v==null)return;if($(i).type=='checkbox')$(i).checked=v;else $(i).value=v};
 function save(){
-  const pc=Math.round($('bpm').value/song.base*100)+'%',k=$('key').selectedOptions[0]?.text||'',i=$('intro').selectedOptions[0]?.text||'',l=+$('part').value;
-  $('oBpm').textContent=pc;$('oKey').textContent=k;$('oIntro').textContent=i;$('setSum').textContent=`${pc} · ${k}`;$('tol').disabled=easy();$('sing').textContent=l<0?'Kumanta':`Kantahin ang linya ${l+1}`;
-  for(const b of document.querySelectorAll('[data-s]'))b.disabled=stepTo(b.dataset.s,+b.dataset.d)==null;
+  const pc=Math.round($('bpm').value/song.base*100)+'%',k=$('key').selectedOptions[0]?.text||'',l=+$('part').value,B=$('bpm');
+  $('oBpm').textContent=`${B.value} BPM`;$('oPc').textContent=+B.value===+song.base?'Orihinal na bilis':`${pc} ng orihinal`;B.setAttribute('aria-valuetext',`${B.value} BPM, ${pc}`);B.style.setProperty('--p',(B.value-B.min)/(B.max-B.min)*100+'%');$('bpmBack').hidden=+B.value===+song.base;$('setSum').textContent=`${B.value} BPM · ${k.replace(/^Mas \S+ /,'')}`;$('tol').disabled=easy();$('sing').textContent=l<0?'Kumanta':`Kantahin ang linya ${l+1}`;
   try{const v=JSON.parse(localStorage.kanta||'[]');localStorage.kanta=JSON.stringify(ids.map((i,j)=>song.vr&&j<3?v[j]??null:get(i)))}catch(e){}
   if(song.vr){song.rec.bpm=$('bpm').value;song.rec.key=$('key').value;clearTimeout(save.t);if(song.rec.book){try{localStorage['set-'+song.id]=JSON.stringify({bpm:song.rec.bpm,key:song.rec.key})}catch(e){}return}const r=song.rec;save.t=setTimeout(()=>{if(!gone.has(r.id))shelf.put(r)},400)}
-}
-function stepTo(i,d){ // the next value of a setting, or null at the end
-  const e=$(i);
-  if(i=='bpm'){const v=Math.max(+e.min,Math.min(+e.max,Math.round((Math.round(e.value/song.base*20)+d)*song.base/20)));return v===+e.value?null:v}
-  const o=e.options[e.selectedIndex+(i=='key'&&song.vr?-d:d)];return o?o.value:null; // uploaded songs list their keys from high to low
 }
 
 // ---- Songs that come with the app: traditional, free to use. The sheet is fetched when opened. ----
@@ -559,7 +553,7 @@ const twKeys=$('key').innerHTML;
 function use(s){ // put a song on the stand
   song=s;notes=s.notes;res=[];pts=[];cache={};view=null;$('review').hidden=true;$('msg').textContent='';
   const b=$('bpm');b.min=s.vr?Math.max(20,Math.round(s.base*.4)):40;b.max=Math.max(+b.min+20,Math.round(s.base*1.5));b.step=1;b.value=s.base;
-  $('key').innerHTML=s.vr?[...Array(13)].map((_,i)=>{const v=6-i;return`<option value="${v}"${v?'':' selected'}>${v?(v>0?'+':'−')+Math.abs(v):'Orihinal'}</option>`}).join(''):twKeys;
+  $('key').innerHTML=s.vr?[...Array(13)].map((_,i)=>{const v=6-i;return`<option value="${v}"${v?'':' selected'}>${v?(v>0?'Mas mataas +':'Mas mababa −')+Math.abs(v):'Orihinal'}</option>`}).join(''):twKeys;
   $('part').innerHTML='<option value="-1">Buong kanta</option>'+s.lines.map((l,i)=>`<option value="${i}">${i+1}. ${esc(l.name)}</option>`).join('');
   $('songName').textContent=s.title;$('ownTag').hidden=!s.vr||!!s.rec.book;$('sheet').setAttribute('aria-label','Music sheet ng '+s.title);$('lineBtn').hidden=$('delSong').hidden=!s.vr||!!s.rec.book;$('delSong').textContent='Burahin ang kanta';delete $('delSong').dataset.sure;
   if(s.vr){set('bpm',s.rec.bpm);set('key',s.rec.key)}
@@ -699,7 +693,7 @@ $('upFile').onchange=e=>{const f=e.target.files[0];e.target.value='';upload(f)};
 addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});
 addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();upload(e.dataTransfer.files[0])}});
 $('setBtn').onclick=()=>{$('more').open=false;$('sets').showModal()};$('setOk').onclick=()=>$('sets').close();
-document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const v=stepTo(b.dataset.s,+b.dataset.d);if(v==null)return;$(b.dataset.s).value=v;$(b.dataset.s).dispatchEvent(new Event('input'))});
+$('bpmBack').onclick=()=>{$('bpm').value=song.base;$('bpm').dispatchEvent(new Event('input'));$('bpm').focus()};
 $('lineBtn').onclick=()=>{$('sets').close();review(false)};
 $('delSong').onclick=async()=>{const b=$('delSong');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sigurado? Pindutin ulit para burahin';return}
   const id=song.id;$('sets').close();clearTimeout(save.t);await shelf.del(id);for(const t of await takes.all(id))await takes.del(t.id);use(twinkle);go('kanta',1)};

@@ -17,7 +17,6 @@
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM12 17v-6M9.5 13.5L12 11l2.5 2.5"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -139,10 +138,10 @@
 <dialog id="sorts" aria-labelledby="sortH"><div role="radiogroup" aria-labelledby="sortH"><h2 id="sortH">Ayusin ayon sa</h2></div></dialog>
 
 <dialog id="sets" aria-labelledby="setH"><div><h2 id="setH">Settings</h2>
-<div class="step"><span>Bilis</span><button data-s="bpm" data-d="-1" aria-label="Bagalan"><svg class="i"><use href="#i-minus"/></svg></button><output id="oBpm"></output><button data-s="bpm" data-d="1" aria-label="Bilisan"><svg class="i"><use href="#i-plus"/></svg></button></div>
-<div class="step"><span>Key</span><button data-s="key" data-d="-1" aria-label="Ibaba ang key"><svg class="i"><use href="#i-minus"/></svg></button><output id="oKey"></output><button data-s="key" data-d="1" aria-label="Itaas ang key"><svg class="i"><use href="#i-plus"/></svg></button></div>
-<div class="step"><span>Intro</span><button data-s="intro" data-d="-1" aria-label="Mas maikling intro"><svg class="i"><use href="#i-minus"/></svg></button><output id="oIntro"></output><button data-s="intro" data-d="1" aria-label="Mas mahabang intro"><svg class="i"><use href="#i-plus"/></svg></button></div>
-<div hidden><input type="range" id="bpm" min="40" max="120" value="80"><select id="key" autocomplete="off"><option>G</option><option>A</option><option value="Bb">B♭</option><option selected>C</option><option>D</option><option>F</option></select><select id="intro"><option value="click">Bilang lang</option><option value="line8">8</option><option value="line" selected>16</option></select></div>
+<div class="set"><div class="setT"><label for="bpm">Bilis</label><output id="oBpm" for="bpm"></output></div>
+<input type="range" id="bpm" min="40" max="120" value="80"><div class="setT"><small id="oPc"></small><button id="bpmBack" class="txt" hidden>Ibalik</button></div></div>
+<div class="two" id="setTwo"><label>Key<select id="key" class="sl" autocomplete="off"><option>G</option><option>A</option><option value="Bb">B♭</option><option selected>C</option><option>D</option><option>F</option></select></label>
+<label>Intro<select id="intro" class="sl"><option value="click">Bilang lang</option><option value="line8">8 bilang</option><option value="line" selected>16 bilang</option></select></label></div>
 <details id="more"><summary>Iba pa<svg class="i"><use href="#i-down"/></svg></summary><div class="stack">
 <label>Bahagi<select id="part" class="sl"><option value="-1">Buong kanta</option></select></label>
 <label>Higpit<select id="tol" class="sl"><option value="1">Madali</option><option value=".6" selected>Normal</option><option value=".35">Mahigpit</option></select></label>

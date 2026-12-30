@@ -33,7 +33,7 @@ Kung gagawa ng account: pangalan at email lang ang itinatago, sa Firebase Authen
 
 ## Credits
 
-- Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) ni Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Pinaikli at inayos ang lakas.
+- Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) ni Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Velocity 12, isang channel bawat nota, pinaikli at pinantay ang lakas.
 - Music symbols: hango sa [Bravura](https://github.com/steinbergmedia/bravura) ng Steinberg, SIL Open Font License 1.1.
 - Guhit ng uploaded sheet: [Verovio](https://www.verovio.org), LGPL-3.0, naka-load mula sa jsDelivr.
 - Fonts: Baloo 2 at Old Standard TT, mula sa Google Fonts.

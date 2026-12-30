@@ -173,18 +173,27 @@ function light(b){
 let ctx,out,run=null,mic=null,an,buf;
 // Real grand piano: one recording every 3 semitones (piano/<midi>.mp3), shifted to the note needed.
 const smp={};
-const loadPiano=()=>{const dc=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
-  return Promise.all([...Array(17)].map(async(_,i)=>{const m=36+i*3;if(smp[m])return;
-    const f=await fetch(`piano/${m}.mp3`);if(!f.ok)throw Error(f.status);const d=await f.arrayBuffer();
-    const b=await new Promise((y,n)=>dc.decodeAudioData(d,y,n)),x=b.getChannelData(0);
+const loadPiano=async()=>{const dc=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
+  const one=async m=>{for(let k=0;k<4&&!smp[m];k++)try{
+    const f=await fetch(`piano/${m}.mp3?v=2`);if(!f.ok)throw Error(f.status);const d=await f.arrayBuffer();
+    const b=await new Promise((y,n)=>{const p=dc.decodeAudioData(d,y,n);p&&p.catch&&p.catch(n)}),x=b.getChannelData(0);
     let o=0;while(o<x.length&&Math.abs(x[o])<.006)o++; // skip silence before the hammer
-    smp[m]={b,o:Math.max(0,o/b.sampleRate-.003)}})).then(()=>true,()=>false)};
+    smp[m]={b,o:Math.max(0,o/b.sampleRate-.003)}}catch(e){await new Promise(r=>setTimeout(r,300*(k+1)))}};
+  await Promise.all([...Array(17)].map((_,i)=>one(36+i*3)));return Object.keys(smp).length>=6};
 let ready=loadPiano();
-function tone(m,t,len,vol){
-  const k=Math.max(36,Math.min(84,36+3*Math.round((m-36)/3))),s=smp[k];if(!s)return synth(m,t,len,vol*.6);
+function tone(m,t,len,vol,ring){
+  let k=0,s;for(const x in smp)if(!s||Math.abs(x-m)<Math.abs(k-m)){k=+x;s=smp[x]} // nearest recording
+  if(!s)return synth(m,t,len,vol*.6);
   const n=ctx.createBufferSource(),e=ctx.createGain();n.buffer=s.b;n.playbackRate.value=2**((m-k)/12);
-  e.gain.setValueAtTime(vol,t);e.gain.setTargetAtTime(0,t+len,.09); // damper falls when the key is released
-  n.connect(e).connect(out);n.start(t,s.o);n.stop(t+len+.7);
+  e.gain.setValueAtTime(vol,t);e.gain.setTargetAtTime(0,t+len,ring); // damper falls, softly, as with a little pedal
+  n.connect(e).connect(out);n.start(t,s.o);n.stop(t+len+ring*7);
+}
+// A small room around the piano
+let room;
+function hall(){
+  if(!room||room.sampleRate!==ctx.sampleRate){const n=ctx.sampleRate*1.3|0;room=ctx.createBuffer(2,n,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=room.getChannelData(c);let y=0;for(let i=0;i<n;i++){const q=i/n,a=.12+.5*(1-q);y+=a*((Math.random()*2-1)-y);d[i]=y*Math.exp(-5.5*q)*Math.min(1,i/400)}}}
+  const v=ctx.createConvolver();v.buffer=room;return v;
 }
 // Fallback when the recordings cannot load
 function synth(m,t,len,vol){
@@ -211,6 +220,7 @@ function pitch(x,rate){
 const demoOff=i=>[0,.05,-.1,0,.1,0,-.05,0,0,.1,-.9,-.8,0,0,.1,.9,0,-.1,0,-.85,-1.1][i%21];
 function demoPitch(b){const i=at(notes,b);if(i<0)return null;const n=notes[i],r=(b-n.b)/n.len;if(r>.93||i%42==24)return null;return midi(n)+demoOff(i)-.8*Math.exp(-r*14)+.12*Math.sin(b*26)}
 
+let noPiano=false;
 async function start(mode){
   if(run)return;
   $('res').hidden=true;
@@ -225,7 +235,7 @@ async function start(mode){
     an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);ctx.createMediaStreamSource(mic).connect(an);
   }
   if(!Object.keys(smp).length)$('msg').textContent='Nilo-load ang piano…';
-  if(!await ready)ready=loadPiano();
+  if(!await ready){ready=loadPiano();if(!await ready)noPiano=true}
   if(!run)begin(mode);
 }
 function begin(mode){
@@ -239,13 +249,14 @@ function begin(mode){
   if(mode=='listen'||$('guide').checked)for(const n of notes)if(inside(n))run.ev.push({b:n.b,len:n.len,m:midi(n),v:.8});
   if($('piano').checked)for(const h of song.chords)if(inside(h))for(const m of h.midis)run.ev.push({b:h.b,len:h.len,m:m+shift(),v:song.vr?.26:.34});
   run.ev.sort((a,b)=>a.b-b.b);
-  out=ctx.createGain();out.gain.value=.8;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;out.connect(lim).connect(ctx.destination);
+  out=ctx.createGain();out.gain.value=.8;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=8;const wet=ctx.createGain();wet.gain.value=.22;out.connect(lim);out.connect(hall()).connect(wet).connect(lim);lim.connect(ctx.destination);
   run.t0=ctx.currentTime+.2+c.n*cs;
   for(let i=0;i<c.n;i++)tick(run.t0-(c.n-i)*cs,!i);
   $('stop').hidden=false;for(const i of['sing','listen','demo'])$(i).hidden=true;
   $('opt').inert=true;$('songBtn').disabled=true;$('review').hidden=true;
   $('who').textContent=mode=='demo'?'Demo':'Ikaw';
   $('msg').textContent=mode=='sing'?'Naka-on ang mic. Mag-headphones para tama ang basa.':mode=='demo'?'Gawa-gawang boses ito, hindi ikaw.':'Makinig. Sundan ang nota.';
+  if(noPiano&&!Object.keys(smp).length)$('msg').textContent+=' Hindi na-load ang piano, kaya simpleng tunog muna.';
   requestAnimationFrame(frame);
 }
 function stopMic(){if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
@@ -263,7 +274,7 @@ function frame(now){
   R.off=R.off==null||Math.abs(off-R.off)>.12?off:R.off+(off-R.off)*.04;
   const T=now/1000-R.off-R.t0,b=T<0?R.from-1e-3:song.beat(T*R.rate+song.sec(R.from));R.pos=Math.max(b,R.from);
   const real=ctx.currentTime-R.t0; // queue sounds a second ahead
-  while(R.e<R.ev.length&&R.t(R.ev[R.e].b)<real+1){const e=R.ev[R.e++],t=R.t(e.b);if(t>real-.05)tone(e.m,Math.max(ctx.currentTime,R.t0+t),Math.max(.05,(R.t(e.b+e.len)-t)*.98),e.v)}
+  while(R.e<R.ev.length&&R.t(R.ev[R.e].b)<real+1){const e=R.ev[R.e++],t=R.t(e.b);if(t>real-.05)tone(e.m,Math.max(ctx.currentTime,R.t0+t),Math.max(.05,(R.t(e.b+e.len)-t)*.98),e.v,e.v>.5?.16:.3)}
   const cd=$('count');cd.hidden=T>=0;if(T<0)cd.textContent=Math.min(R.cn,Math.ceil(-T/R.cs));
   const p=Math.min(Math.max(b,R.from),R.to-.001);
   if(R.mode!='listen'&&now-R.ts>28){

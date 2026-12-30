@@ -366,7 +366,7 @@ const shelf={put:async r=>{mem.set(r.id,r);try{await ask('readwrite',s=>s.put(r)
 const twKeys=$('key').innerHTML;
 function use(s){ // put a song on the stand
   song=s;notes=s.notes;res=[];pts=[];cache={};$('res').hidden=true;$('review').hidden=true;
-  const b=$('bpm');b.min=Math.max(20,Math.round(s.base*.4));b.max=Math.max(+b.min+20,Math.round(s.base*1.5));b.step=s.vr?1:5;b.value=s.base;
+  const b=$('bpm');b.min=s.vr?Math.max(20,Math.round(s.base*.4)):40;b.max=Math.max(+b.min+20,Math.round(s.base*1.5));b.step=s.vr?1:5;b.value=s.base;
   $('key').innerHTML=s.vr?[...Array(13)].map((_,i)=>{const v=6-i;return`<option value="${v}"${v?'':' selected'}>${v?(v>0?'+':'−')+Math.abs(v):'Orihinal'}</option>`}).join(''):twKeys;
   $('part').innerHTML='<option value="-1">Buong kanta</option>'+s.lines.map((l,i)=>`<option value="${i}">${i+1}. ${esc(l.name)}</option>`).join('');
   $('songName').textContent=s.title;$('sheet').setAttribute('aria-label','Music sheet ng '+s.title);$('lineBtn').hidden=!s.vr;

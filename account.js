@@ -79,7 +79,7 @@ async function boot() {
     run(() => A.sendPasswordResetEmail(auth, m), 'Kung may account ang email na iyan, may link na ipinadala. Tingnan din ang spam.');
   };
   $('acChange').onclick = () => run(() => A.sendPasswordResetEmail(auth, auth.currentUser.email), 'May link na ipinadala sa email mo. Tingnan din ang spam.');
-  $('acLogout').onclick = () => { creating = false; run(() => A.signOut(auth)); };
+  $('acLogout').onclick = () => { creating = false; run(async () => { if (cloud) await cloud.flush(); await A.signOut(auth); }); };
   $('acDel').onclick = () => { $('acSure').hidden = false; };
   $('acNo').onclick = () => { $('acSure').hidden = true; };
   $('acYes').onclick = () => { creating = false; run(async () => {

@@ -20,7 +20,7 @@ export async function openCloud(app) {
     for (const k of KINDS) for (const r of await L.dirty(k, me)) {
       if (uid !== me) return;
       const { own, dirty, ...rest } = r, b = await pack(rest);
-      if (b.length > MAX) { await L.clean(k, r.id, dirty); continue; } // too large for one record: stays in this browser
+      if (b.length > MAX) { await L.keep(k, r.id, dirty); continue; } // too large for one record: stays in this browser
       await F.setDoc(at(k, r.id), { data: F.Bytes.fromUint8Array(b), up: F.serverTimestamp() });
       await L.clean(k, r.id, dirty);
     }
@@ -51,6 +51,7 @@ export async function openCloud(app) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 60000) sync(); });
 
   return {
+    flush: () => Promise.race([sync(), new Promise(r => setTimeout(r, 4000))]), // last save before signing out
     async user(id) { uid = id; if (id) await sync(); },
     async erase(id) { // before the account itself is deleted
       uid = null; await busy;

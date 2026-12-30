@@ -1,1 +1,6 @@
 __pycache__/
+
+# Mga kanta ng user: hindi kailanman sa repo. songs/ lang ang puwede.
+*.musicxml
+*.mxl
+!songs/*.musicxml

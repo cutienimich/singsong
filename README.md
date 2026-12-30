@@ -6,6 +6,7 @@ Kasama na ang Twinkle Twinkle Little Star para subukan. Puwedeng mag-upload ng s
 
 ## Mga bersyon
 
+- **v2.4**: hiwalay ang "Akin lang" (lihim, dagdag ng user) at "Para sa lahat" (kasama sa app).
 - **v2.3**: naka-save sa account ang mga kanta at score (Cloud Firestore), kaya kita sa kahit anong device.
 - **v2.2**: bagong score: Tono 50%, Tiyempo 25%, Haba 25%. Nakikita kung nauna, huli, kulang, o sobra ang nota.
 - **v2.1**: 13 kanta na mapipili. Login muna bago ang buong app; Twinkle lang ang masusubukan ng hindi naka-login.
@@ -40,6 +41,12 @@ Bago magsimula, tinutugtog ng piano ang huling linya ng kanta (16 bilang, o 8) p
 
 Static site ito. Sa GitHub Pages: Settings > Pages > Deploy from a branch > `main`, `/ (root)`.
 Kailangan ng HTTPS para gumana ang mic. HTTPS na ang GitHub Pages.
+
+## Patakaran sa mga kanta
+
+1. **Para sa lahat:** nasa `songs/`. Lumang awit lang na malaya nang gamitin, at sinuri muna bago idagdag.
+2. **Akin lang:** ang upload o kuha ng user. Lihim. Hindi inilalagay sa repo, sa `songs/`, o sa listahan ng iba, at hindi binabanggit ang pamagat sa code, commit, o README.
+3. Hindi inililipat ang kanta mula "Akin lang" papuntang "Para sa lahat" maliban kung ang may-ari mismo ang nagsabi at malaya itong gamitin.
 
 ## Privacy
 

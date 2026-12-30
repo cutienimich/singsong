@@ -1,7 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Sariling mga kanta at take lang ang mababasa at mababago ng bawat user.
+    // LIHIM: ang mga kanta at take ng user ay sa kanya lang. Walang ibang user ang makakabasa, makakalista, o makakabago.
+    // Ang mga kantang para sa lahat ay wala rito. Files sila ng app, sa songs/.
     match /users/{uid}/{kind}/{id} {
       allow read, delete: if request.auth != null && request.auth.uid == uid && kind in ['songs', 'takes'];
       allow create, update: if request.auth != null && request.auth.uid == uid && kind in ['songs', 'takes']

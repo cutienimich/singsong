@@ -254,3 +254,9 @@ dialog>div{padding:24px 24px max(24px,env(safe-area-inset-bottom));display:grid}
 #join{display:none}.guest #join{display:grid}
 .guest :is(#resMore,#how,#more,.stats){display:none}
 body.guest #tabs{display:none!important}
+/* Own songs, kept apart from the shared ones */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rows .sec{display:block;border:0;padding:18px 0 2px}.rows .sec:first-child{padding-top:4px}.sec h2{display:flex;align-items:center;gap:8px;color:var(--maroon)}.sec svg.i{width:20px;height:20px}
+.rows small svg.i{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+#ownTag{display:flex;align-items:center;gap:4px;color:var(--maroon);font-weight:600}#ownTag svg{width:16px;height:16px}
+#p-kanta .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*var(--gap));padding:2px var(--gap);scrollbar-width:none}#p-kanta .chip{flex:none;padding:0 12px}

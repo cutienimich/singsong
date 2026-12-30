@@ -33,6 +33,7 @@
 <symbol id="i-late" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
 <symbol id="i-short" viewBox="0 0 24 24"><path d="M4 7v10M4 12h7M15 12h.1M20 12h.1"/></symbol>
 <symbol id="i-long" viewBox="0 0 24 24"><path d="M4 7v10M4 12h16M16 8l4 4-4 4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
 <symbol id="i-sort" viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h5"/></symbol>
 </defs></svg>
 
@@ -63,7 +64,7 @@
 <section class="pg" id="p-kanta" hidden aria-label="Mga kanta"><div class="in" style="gap:12px">
 <div class="top"><h1 class="grow">Mga kanta</h1><a class="round gold" href="#dagdag" aria-label="Magdagdag ng kanta"><svg class="i"><use href="#i-plus"/></svg></a></div>
 <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="find" type="search" placeholder="Hanapin" aria-label="Hanapin ang kanta"></label>
-<div class="chips"><button class="chip" id="sortBtn"><svg class="i"><use href="#i-sort"/></svg><span></span><svg class="i"><use href="#i-down"/></svg></button><button class="chip" data-f="all" aria-pressed="true">Lahat</button><button class="chip" data-f="new" aria-pressed="false">Bago</button></div>
+<div class="chips"><button class="chip" id="sortBtn"><svg class="i"><use href="#i-sort"/></svg><span></span><svg class="i"><use href="#i-down"/></svg></button><button class="chip" data-f="all" aria-pressed="true">Lahat</button><button class="chip" data-f="own" aria-pressed="false">Akin</button><button class="chip" data-f="new" aria-pressed="false">Bago</button></div>
 <p class="msg" id="listMsg" role="status"></p>
 <ul class="rows" id="songList"></ul>
 </div></section>
@@ -71,12 +72,13 @@
 <section class="pg" id="p-dagdag" hidden aria-label="Bagong kanta"><div class="in">
 <div class="top"><a class="back" href="#kanta" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></a><h2>Bagong kanta</h2></div>
 <div class="stack" id="picks"><a class="pick leather stitch" id="scanBtn" href="scan/"><svg class="i"><use href="#i-cam"/></svg><b>Kunan ng litrato</b>Kita ang buong pahina</a>
-<button class="pick lite" id="upBtn"><svg class="i"><use href="#i-file"/></svg><b>Mag-upload</b>MusicXML file</button></div><input type="file" id="upFile" accept=".musicxml,.mxl,.xml" hidden>
+<button class="pick lite" id="upBtn"><svg class="i"><use href="#i-file"/></svg><b>Mag-upload</b>MusicXML file</button></div>
+<p class="empty" style="display:flex;gap:8px;align-items:center;justify-content:center"><svg class="i"><use href="#i-lock"/></svg>Ikaw lang ang makakakita ng idadagdag mo.</p><input type="file" id="upFile" accept=".musicxml,.mxl,.xml" hidden>
 <p class="msg" id="songMsg" role="status"></p>
 </div></section>
 
 <section class="pg" id="p-awit" hidden aria-label="Kanta">
-<div id="sHead"><a class="back" href="#kanta" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></a><h1 id="songName"></h1><div class="stats"><div><span>Pinakamataas</span><b id="stBest">–</b></div><div><span>Nakanta</span><b id="stN">0</b></div></div></div>
+<div id="sHead"><a class="back" href="#kanta" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></a><div><h1 id="songName"></h1><small id="ownTag" hidden><svg class="i"><use href="#i-lock"/></svg>Akin lang</small></div><div class="stats"><div><span>Pinakamataas</span><b id="stBest">–</b></div><div><span>Nakanta</span><b id="stN">0</b></div></div></div>
 <div id="live"><span class="grow" id="liveT"></span><span id="liveL"></span></div>
 <main id="paper" tabindex="0" aria-label="Music sheet"><section id="review" hidden aria-label="Detalye ng sheet"><h2 id="rvTitle"></h2><p id="rvSum"></p>
 <label>Linyang kakantahin<select id="vsel" class="sl"></select></label><ul id="rvWarn"></ul><ul id="rvInfo"></ul>
@@ -126,7 +128,7 @@
 
 <section class="pg" id="p-tungkol" hidden aria-label="Tungkol sa SingSong"><div class="in">
 <div class="top"><button class="back" id="abBack" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></button><h2>Tungkol sa SingSong</h2></div>
-<p>SingSong v2.3. Tono, oras, at score lang ang sine-save, hindi ang boses mo. Nasa account mo ang mga kanta at score, at ikaw lang ang makakabasa.</p><p>Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas. Guhit ng sheet: <a href="https://www.verovio.org">Verovio</a>.</p><p>Ang mga kantang kasama ay lumang awit na malayang gamitin. Happy Birthday: Patty at Mildred Hill. Jingle Bells: James Pierpont. Silent Night: Franz Gruber, salin ni John Young. Amazing Grace: John Newton.</p>
+<p>SingSong v2.4. Tono, oras, at score lang ang sine-save, hindi ang boses mo. Nasa account mo ang mga kanta at score, at ikaw lang ang makakabasa.</p><p>Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas. Guhit ng sheet: <a href="https://www.verovio.org">Verovio</a>.</p><p>Ang idinagdag mong kanta ay sa iyo lang. Hindi ito nakikita ng ibang gumagamit, at hindi isinasama sa listahan ng lahat.</p><p>Ang mga kantang kasama ay lumang awit na malayang gamitin. Happy Birthday: Patty at Mildred Hill. Jingle Bells: James Pierpont. Silent Night: Franz Gruber, salin ni John Young. Amazing Grace: John Newton.</p>
 </div></section>
 
 </div>

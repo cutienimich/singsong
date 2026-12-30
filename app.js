@@ -526,7 +526,7 @@ const takes={put:T0.put,del:T0.del,every:async()=>(await T0.every()).filter(mine
 const Local=window.Local={
   st:k=>k==='songs'?S0:T0,raw:(k,f)=>ask('readwrite',f,k).catch(()=>{}),
   one:(k,id)=>ask('readonly',s=>s.get(id),k).catch(()=>null),
-  dirty:async(k,me)=>(await Local.st(k).every()).filter(r=>r.own===me&&r.dirty),
+  dirty:async(k,me)=>(await Local.st(k).every()).filter(r=>r.own===me&&r.dirty&&r.dirty!=='big'),
   clean:async(k,id,mark)=>{const r=await Local.one(k,id);if(r&&r.dirty===mark){delete r.dirty;await Local.raw(k,s=>s.put(r))}if(song.rec&&song.rec.id===id&&song.rec.dirty===mark)delete song.rec.dirty},
   apply:async(k,me,id,rec)=>{const r=await Local.one(k,id);if(r&&r.own!==me||r&&r.dirty)return 0;
     if(!rec){if(!r)return 0;gone.add(id);await Local.raw(k,s=>s.delete(id));return 1}
@@ -535,6 +535,9 @@ const Local=window.Local={
   remember:(me,x)=>{try{localStorage['del-'+me]=JSON.stringify([...Local.gone(me),x])}catch(e){}},
   forget:(me,x)=>{try{localStorage['del-'+me]=JSON.stringify(Local.gone(me).filter(y=>y.id!==x.id))}catch(e){}},
   claim:async me=>{let n=0;for(const k of['songs','takes'])for(const r of await Local.st(k).every())if(!r.own){r.own=me;r.dirty=Date.now()+Math.random();await Local.raw(k,s=>s.put(r));n++}return n},
+  // Signing out: what is safe in the account leaves this browser, so the next person cannot find it. Unsaved work stays, hidden.
+  leave:async me=>{for(const k of['songs','takes']){for(const r of await Local.st(k).every())if(r.own===me&&!r.dirty)await Local.raw(k,s=>s.delete(r.id));try{delete localStorage[`sync-${me}-${k}`]}catch(e){}}mem.clear()},
+  keep:async(k,id,mark)=>{const r=await Local.one(k,id);if(r&&r.dirty===mark){r.dirty='big';await Local.raw(k,s=>s.put(r))}}, // too large for the account
   wipe:async me=>{for(const k of['songs','takes'])for(const r of await Local.st(k).every())if(r.own===me)await Local.raw(k,s=>s.delete(r.id));try{delete localStorage['del-'+me]}catch(e){}},
   changed:()=>refresh()
 };
@@ -545,7 +548,7 @@ function use(s){ // put a song on the stand
   const b=$('bpm');b.min=s.vr?Math.max(20,Math.round(s.base*.4)):40;b.max=Math.max(+b.min+20,Math.round(s.base*1.5));b.step=1;b.value=s.base;
   $('key').innerHTML=s.vr?[...Array(13)].map((_,i)=>{const v=6-i;return`<option value="${v}"${v?'':' selected'}>${v?(v>0?'+':'−')+Math.abs(v):'Orihinal'}</option>`}).join(''):twKeys;
   $('part').innerHTML='<option value="-1">Buong kanta</option>'+s.lines.map((l,i)=>`<option value="${i}">${i+1}. ${esc(l.name)}</option>`).join('');
-  $('songName').textContent=s.title;$('sheet').setAttribute('aria-label','Music sheet ng '+s.title);$('lineBtn').hidden=$('delSong').hidden=!s.vr||!!s.rec.book;$('delSong').textContent='Burahin ang kanta';delete $('delSong').dataset.sure;
+  $('songName').textContent=s.title;$('ownTag').hidden=!s.vr||!!s.rec.book;$('sheet').setAttribute('aria-label','Music sheet ng '+s.title);$('lineBtn').hidden=$('delSong').hidden=!s.vr||!!s.rec.book;$('delSong').textContent='Burahin ang kanta';delete $('delSong').dataset.sure;
   if(s.vr){set('bpm',s.rec.bpm);set('key',s.rec.key)}
   else try{const v=JSON.parse(localStorage.kanta);ids.forEach((i,j)=>set(i,v[j]))}catch(e){}
   try{localStorage.lastSong=s.id}catch(e){}
@@ -629,12 +632,14 @@ async function refresh(){
 }
 const same=l=>l.some(t=>t.v==2)?l.filter(t=>t.v==2):l;
 const DAY=864e5,ago=t=>{if(!t)return'Bago';const d=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/DAY);return d<1?'Ngayon':d<2?'Kahapon':d<7?['Linggo','Lunes','Martes','Miyerkules','Huwebes','Biyernes','Sabado'][new Date(t).getDay()]:new Date(t).toLocaleDateString('fil-PH',{month:'short',day:'numeric'})};
-const songRow=s=>`<li><button class="r" data-id="${esc(s.id)}"><span class="grow"><b>${esc(s.title)}</b><small>${ago(s.last)}</small></span><strong>${s.best==null?'<span aria-label="Wala pang score">–</span>':s.best+'%'}</strong></button></li>`;
+const songRow=s=>`<li><button class="r" data-id="${esc(s.id)}"><span class="grow"><b>${esc(s.title)}</b><small>${s.rec?ico('lock')+'<span class="sr">Akin lang. </span>':''}${ago(s.last)}</small></span><strong>${s.best==null?'<span aria-label="Wala pang score">–</span>':s.best+'%'}</strong></button></li>`;
 const az=(a,b)=>a.title.localeCompare(b.title,'fil'),SORTS={last:['Huling kinanta',(a,b)=>b.last-a.last||b.added-a.added],name:['Pangalan A–Z',az],low:['Pinakamababang score',(a,b)=>(a.best??999)-(b.best??999)||az(a,b)],high:['Pinakamataas na score',(a,b)=>(b.best??-1)-(a.best??-1)||az(a,b)],added:['Bagong dagdag',(a,b)=>b.added-a.added]};
 function showSongs(){
   const q=$('find').value.trim().toLowerCase();if(!SORTS[sort])sort='last';$('sortBtn').querySelector('span').textContent=SORTS[sort][0];
   for(const b of document.querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===filter);
-  $('songList').innerHTML=lib.filter(s=>s.title.toLowerCase().includes(q)&&(filter==='all'||!s.n)).sort(SORTS[sort][1]).map(songRow).join('')||`<li class="empty">${q?'Walang nahanap.':'Nakanta mo na lahat.'}</li>`;
+  const L=lib.filter(s=>s.title.toLowerCase().includes(q)&&(filter!=='new'||!s.n)).sort(SORTS[sort][1]),own=L.filter(s=>s.rec),open=L.filter(s=>!s.rec),any=lib.some(s=>s.rec);
+  const head=(t,sub)=>`<li class="sec"><h2>${t}</h2><small>${sub}</small></li>`,none=`<li class="empty">${q?'Walang nahanap.':filter==='own'?'Wala pa. Pindutin ang + para magdagdag.':'Nakanta mo na lahat.'}</li>`;
+  $('songList').innerHTML=filter==='own'?(own.map(songRow).join('')||none):!L.length?none:(own.length?head(ico('lock')+'Akin lang','Ikaw lang ang nakakakita')+own.map(songRow).join(''):'')+(open.length?(any?head('Para sa lahat','Kasama sa app'):'')+open.map(songRow).join(''):'');
 }
 function showHome(){
   $('hi').textContent=user?'Hi, '+user.name.split(' ')[0]:'SingSong';
@@ -668,7 +673,7 @@ function mini(el,s,from=0){
 const tap=(id,sel,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest(sel);if(b)f(b)});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.hash.slice(1))}});
 for(const d of['sorts','sets'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
-const openRow=async b=>{if(b.dataset.go)return go(b.dataset.go);if(await openSong(b.dataset.id))go('awit')};
+const openRow=async b=>{if(b.dataset.go)return go(b.dataset.go);if(await openSong(b.dataset.id)){go('awit');$('paper').scrollTop=0}};
 tap('songList','button',openRow);tap('recent','button',openRow);
 $('find').oninput=showSongs;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;showSongs()});
@@ -711,6 +716,7 @@ const enter=on=>{ // open or close everything that needs a login
 };
 addEventListener('singsong-user',async e=>{ // detail: the user, null when signed out, or 'off' when the app runs without accounts
   const before=who();user=e.detail==='off'?null:e.detail;
+  if(!user&&before)await Local.leave(before);
   let moved=0;if(user){moved=await Local.claim(user.uid);if(song.rec&&!song.rec.book&&!song.rec.own)song.rec.own=user.uid} // what was sung here before the login becomes theirs
   if(user&&user!==e.detail)return;enter(!!e.detail);if(moved)bump();if(moved||who()!==before)refresh();
   if(inside&&page==='login')go('home',1);else if(!inside&&!OPEN.includes(page))go('login',1);else if(page==='home')showHome();

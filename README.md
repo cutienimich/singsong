@@ -15,6 +15,8 @@ Buksan ang http://localhost:8000. Huwag i-double click ang `index.html`: hindi m
 ## Laman
 
 - `index.html`: buong app (HTML, CSS, JavaScript). Walang build step, walang server.
+- `account.js`: login at account (Firebase Authentication).
+- `firebase-config.js`: Firebase project. Habang `null`, nakatago ang account button.
 - `piano/`: recording ng piano, isang file bawat 3 semitone. Pangalan ng file = MIDI number.
 
 ## I-publish
@@ -25,6 +27,7 @@ Kailangan ng HTTPS para gumana ang mic. HTTPS na ang GitHub Pages.
 ## Privacy
 
 Sa browser lang binabasa ang boses. Walang ina-upload o nire-record.
+Kung gagawa ng account: pangalan at email lang ang itinatago, sa Firebase Authentication. Hindi nakikita ng app ang password. Puwedeng burahin ang account anumang oras.
 
 ## Credits
 

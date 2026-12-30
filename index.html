@@ -36,9 +36,9 @@
 <div id="pages">
 
 <section class="pg" id="p-login" hidden aria-label="Login"><div class="wrap leather">
-<button id="skip">Subukan muna</button>
+<button id="skip">Subukan ang Twinkle</button>
 <div id="hero"><svg class="star" viewBox="-11 -11 22 22" aria-hidden="true"><use href="#st"/></svg><h1>SingSong</h1><svg class="mini" id="loginMini" aria-hidden="true"></svg></div>
-<div class="card"><div id="acBox" class="stack">
+<div class="card"><div id="acBox" class="stack" inert>
 <button class="b solid" id="acGoogle">Magpatuloy sa Google</button><div class="or">o email</div>
 <form id="acForm">
 <label hidden>Pangalan<input id="acName" maxlength="40" autocomplete="nickname"></label>
@@ -46,8 +46,7 @@
 <label>Password<input id="acPass" type="password" required autocomplete="current-password"></label>
 <button class="b line" id="acGo">Pumasok</button></form>
 <div class="links"><button class="txt" id="acSwap">Gumawa ng account</button><button class="txt" id="acForgot">Nakalimutan?</button></div>
-<p class="msg" id="acMsg" role="alert"></p>
-</div></div></div></section>
+</div><p class="msg" id="acMsg" role="alert"></p><p style="text-align:center"><a href="#tungkol" class="txt about">Tungkol sa SingSong</a></p></div></div></section>
 
 <section class="pg" id="p-home" hidden aria-label="Home"><div class="in">
 <div class="top"><h1 class="grow" id="hi">SingSong</h1><button id="acOpen" hidden>Mag-login</button></div>
@@ -92,7 +91,8 @@
 <div><div class="big" id="score"></div><p id="tip"></p></div>
 <div id="bars"></div>
 <div class="box"><h2><svg class="i"><use id="fixU" href="#i-low"/></svg><span id="fixT"></span></h2><button class="b gold" id="again"></button><details id="how"><summary>Paano?</summary><ul id="todo"></ul></details></div>
-<div class="two"><a class="b line" href="#nota" id="toNotes">Bawat nota</a><button class="b line" id="hear">Pakinggan</button></div>
+<div class="box" id="join"><h2>Gusto mo pa?</h2><p>Mag-login para sa ibang kanta, bawat nota, at progreso mo.</p><button class="b solid" id="joinBtn">Mag-login</button></div>
+<div class="two" id="resMore"><a class="b line" href="#nota" id="toNotes">Bawat nota</a><button class="b line" id="hear">Pakinggan</button></div>
 </div></section>
 
 <section class="pg" id="p-nota" hidden aria-label="Bawat nota"><div class="in">
@@ -120,7 +120,7 @@
 
 <section class="pg" id="p-tungkol" hidden aria-label="Tungkol sa SingSong"><div class="in">
 <div class="top"><button class="back" id="abBack" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></button><h2>Tungkol sa SingSong</h2></div>
-<p>SingSong v2.0. Tono at score lang ang sine-save, hindi ang boses mo. Nasa browser na ito lang ang mga kanta at take.</p><p>Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas. Guhit ng sheet: <a href="https://www.verovio.org">Verovio</a>.</p><p>Ang mga kantang kasama ay lumang awit na malayang gamitin. Happy Birthday: Patty at Mildred Hill. Jingle Bells: James Pierpont. Silent Night: Franz Gruber, salin ni John Young. Amazing Grace: John Newton.</p>
+<p>SingSong v2.1. Tono at score lang ang sine-save, hindi ang boses mo. Nasa browser na ito lang ang mga kanta at take.</p><p>Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas. Guhit ng sheet: <a href="https://www.verovio.org">Verovio</a>.</p><p>Ang mga kantang kasama ay lumang awit na malayang gamitin. Happy Birthday: Patty at Mildred Hill. Jingle Bells: James Pierpont. Silent Night: Franz Gruber, salin ni John Young. Amazing Grace: John Newton.</p>
 </div></section>
 
 </div>

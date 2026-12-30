@@ -247,3 +247,7 @@ dialog>div{padding:24px 24px max(24px,env(safe-area-inset-bottom));display:grid}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .about{font-size:14px;display:inline-block;padding:10px}
 .quiet #gauge{visibility:hidden}
+/* Not signed in: only the song to try */
+#join{display:none}.guest #join{display:grid}
+.guest :is(#resMore,#how,#more,.stats){display:none}
+body.guest #tabs{display:none!important}

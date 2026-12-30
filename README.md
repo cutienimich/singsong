@@ -6,6 +6,7 @@ Kasama na ang Twinkle Twinkle Little Star para subukan. Puwedeng mag-upload ng s
 
 ## Mga bersyon
 
+- **v2.1**: 13 kanta na mapipili. Login muna bago ang buong app; Twinkle lang ang masusubukan ng hindi naka-login.
 - **v2.0**: bagong itsura (maroon na leather) at hiwalay na mga pahina: login, home, mga kanta (hanap at ayos), kanta, resulta, bawat nota, progreso, account. Kusang nase-save ang score.
 - **v1.5**: pagbasa ng photo ng sheet (nota at lyrics), upload ng MusicXML, account, intro na 16 bilang, mas buong tunog ng piano.
 - **v1**: Twinkle Twinkle, mic, score, at report.

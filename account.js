@@ -23,7 +23,7 @@ const ERR = {
 const QUIET = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 
 async function boot() {
-  if (!firebaseConfig) return;
+  if (!firebaseConfig) { dispatchEvent(new CustomEvent('singsong-user', { detail: 'off' })); return; }
   const [{ initializeApp }, A] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js')]);
   const auth = A.getAuth(initializeApp(firebaseConfig));
   auth.languageCode = 'fil';
@@ -58,7 +58,7 @@ async function boot() {
     dispatchEvent(new CustomEvent('singsong-user', { detail: window.singsongUser }));
   };
 
-  A.onAuthStateChanged(auth, u => { show(u); $('acOpen').hidden = false; });
+  A.onAuthStateChanged(auth, u => { show(u); $('acOpen').hidden = false; $('acBox').inert = false; });
   $('acSwap').onclick = () => mode(!creating);
   $('acGoogle').onclick = () => run(() => A.signInWithPopup(auth, new A.GoogleAuthProvider()));
   $('acForm').onsubmit = async e => {
@@ -83,4 +83,4 @@ async function boot() {
   $('acNo').onclick = () => { $('acSure').hidden = true; };
   $('acYes').onclick = () => { creating = false; run(() => A.deleteUser(auth.currentUser)); };
 }
-boot().catch(e => console.warn('Hindi na-load ang account system', e));
+boot().catch(e => { console.warn('Hindi na-load ang account system', e); $('acMsg').textContent = 'Hindi ma-load ang login. Tingnan ang internet, saka i-refresh.'; });

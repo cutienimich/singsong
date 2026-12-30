@@ -546,7 +546,7 @@ const openRec=(rec,first,quiet)=>opening=(async()=>{ // rec, or the id of a song
   catch(e){console.warn(e);if(song!==prev)use(prev);busy();if(quiet)return false;const m=page==='awit'?'msg':page==='dagdag'?'songMsg':'listMsg';$(m).textContent=oops(e);if(m==='listMsg')go('kanta',0,1);return false}
 })();
 async function upload(file){
-  if(!file||run||fixing)return;go('dagdag');
+  if(!file||run||fixing)return;if(!inside)return go('login');go('dagdag');
   busy('Binabasa ang sheet…');
   try{
     const xml=await Score.open(file),p=Score.parse(xml),rec={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:(p.title||file.name.replace(/\.[^.]+$/,'')).slice(0,80),xml,voice:p.best,added:Date.now()};
@@ -567,10 +567,12 @@ function pick(k){go('awit');take=null;$('part').value=k;res=[];pts=[];save();dra
 
 // ---- Pages ----
 const PAGES=['login','home','kanta','dagdag','awit','resulta','nota','progreso','account','tungkol'];
-let page='',lib=[],all=[],user=null,filter='all',sort='last',prSong=null;
+// Without an account: Twinkle to try, and the score. The rest needs a login.
+const OPEN=['login','awit','resulta','tungkol'];
+let page='',lib=[],all=[],user=null,inside=false,filter='all',sort='last',prSong=null;
 try{sort=localStorage.sort||sort}catch(e){}
 function go(p,swap,keep){ // show a page now; the address follows, so Back works
-  if(!PAGES.includes(p))p='home';if((p==='resulta'||p==='nota')&&!take)p='awit';if(p==='account'&&!user)p='login';
+  if(!PAGES.includes(p))p='home';if(!inside&&!OPEN.includes(p))p='login';if((p==='resulta'||p==='nota')&&!take)p='awit';
   if(p!==page){
     if(run&&p!=='awit'){run.page='gone';end(false)}if(fixing&&p!=='awit')stopFix(true);
     page=p;document.body.dataset.p=p;for(const q of PAGES)$('p-'+q).hidden=q!==p;
@@ -666,14 +668,23 @@ $('sheet').addEventListener('click',e=>{if(run||fixing||!view)return;const r=$('
   else{const s=sys.find(s=>y>=s.y&&y<s.y+SH);if(!s)return;k=Math.floor((s.from+4*Math.max(0,Math.min(s.n-1,Math.floor((x-s.x0)/s.mw))))/8)}
   $('part').value=$('part').value==k?-1:k;take=null;res=[];pts=[];save();draw()});
 addEventListener('keydown',e=>{if(e.code=='Space'&&page==='awit'&&!document.querySelector('dialog[open]')&&!/BUTTON|SELECT|INPUT|SUMMARY|^A$/.test(e.target.tagName)){e.preventDefault();fixing?stopFix():run?end(false):start('listen')}});
-$('skip').onclick=()=>{try{localStorage.seen=1}catch(e){}go('home',1)};$('abBack').onclick=()=>go(user?'account':'home',1);
-addEventListener('singsong-user',e=>{user=e.detail;if(user)try{localStorage.seen=1}catch(e){}if(user&&page==='login')go('home',1);else if(!user&&page==='account')go('home',1);if(page==='home')showHome()});
-$('acOpen').onclick=()=>go(user?'account':'login');
+$('skip').onclick=()=>go('awit');$('joinBtn').onclick=()=>go('login');$('abBack').onclick=()=>go(user?'account':'home',1);
+const enter=on=>{ // open or close everything that needs a login
+  const was=inside;inside=on;document.body.classList.toggle('guest',!on);
+  try{on?localStorage.setItem('in','1'):localStorage.removeItem('in')}catch(e){}
+  if(!on)$('loop').checked=false;if(on&&!was)lastSong();if(!on&&song!==twinkle){if(run)end(false);if(fixing)stopFix(true);use(twinkle)}
+};
+addEventListener('singsong-user',e=>{ // detail: the user, null when signed out, or 'off' when the app runs without accounts
+  user=e.detail==='off'?null:e.detail;enter(!!e.detail);
+  if(inside&&page==='login')go('home',1);else if(!inside&&!OPEN.includes(page))go('login',1);else if(page==='home')showHome();
+});
+$('acOpen').onclick=()=>go('account');
 const ro=new ResizeObserver(()=>{if(Math.min($('paper').clientWidth,1240)!=W)draw()});ro.observe($('paper'));
 mini($('loginMini'),twinkle);
-let want,seen;try{want=localStorage.lastSong;seen=localStorage.seen||want||localStorage.kanta}catch(e){}
-use(twinkle);
-const first=location.hash.slice(1)||(seen?'home':'login');
-if(want&&want!=='twinkle')shelf.all().then(async l=>{const r=BOOK.some(b=>b.id===want)?want:l.find(r=>r.id===want);if(r&&await openRec(r,false,true)&&page==='home')showHome()});
-go(first,1);
+function lastSong(){let want;try{want=localStorage.lastSong}catch(e){}
+  if(want&&want!=='twinkle')shelf.all().then(async l=>{const r=BOOK.some(b=>b.id===want)?want:l.find(r=>r.id===want);if(r&&inside&&await openRec(r,false,true)&&page==='home')showHome()})}
+let known;try{known=localStorage.getItem('in')}catch(e){} // signed in last time: show the app while the login is checked
+const keep=(()=>{try{return localStorage.lastSong}catch(e){}})();use(twinkle);if(keep)try{localStorage.lastSong=keep}catch(e){}
+enter(!!known);
+go(location.hash.slice(1)||'home',1);
 }

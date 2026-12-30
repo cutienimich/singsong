@@ -66,6 +66,9 @@ header>*:not(.sky){position:relative}
 #review ul{margin:0;padding-left:20px;max-width:75ch}#rvInfo:empty{display:none}#rvWarn{color:var(--bad);font-weight:700}
 #hearRow{flex:1 1 100%;order:1}#fix{order:2}#res button:disabled{opacity:.5;cursor:default}
 #fix{flex:1 1 100%;background:#fff;border-radius:12px;padding:14px 18px}
+#each{flex:1 1 100%;order:3;background:#fff;border-radius:12px;padding:14px 18px;display:grid;gap:8px}#each h2{margin:0;font-size:24px;line-height:1.1}#res #each p{flex:none;max-width:70ch}#pairs{font-weight:700}#pairs:empty{display:none}
+#tbl{border:2px solid #dfe5ff;border-radius:10px}#tbl table{width:100%;border-collapse:collapse;font-size:15px}#tbl thead th{position:sticky;top:0;background:#dfe5ff;z-index:1}#tbl th,#tbl td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6eaff}
+#tbl .ln-h th{background:#f4f6ff;font-weight:700}#tbl td button{min-height:36px;padding:2px 12px;background:#eef1ff;color:var(--ink);overflow-wrap:anywhere}#tbl .hit td:last-child{color:var(--ok)}#tbl :is(.low,.high,.miss) td:nth-child(n+3){color:var(--bad);font-weight:700}#tbl .on td{background:#fff3c4}
 #fix h2{margin:0 0 6px;font-size:24px;line-height:1.1}
 #todo{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 28px}
 #todo b{display:block;font-size:18px}#todo span{display:block}#todo .do{margin-top:4px;color:#2338a6;font-weight:700}
@@ -101,6 +104,8 @@ header>*:not(.sky){position:relative}
 <main id="paper" tabindex="0" aria-label="Music sheet"><section id="res" hidden aria-label="Resulta">
 <strong id="score"></strong><p id="tip"></p><div id="bars"></div><div class="row" id="hearRow"><button class="go" id="hear">Pakinggan ang kanta ko</button><button class="go" id="errs">Mga mali lang</button><button class="go" id="keep">I-save ang take na ito</button><label class="ck"><input type="checkbox" id="both">Isabay ang tamang tono</label></div><button class="go" id="again"></button><button class="go" id="close">Isara</button>
 <div id="fix"><h2>Dapat i-improve</h2><ol id="todo"></ol></div>
+<div id="each"><div class="row"><h2>Bawat nota</h2><label class="ck"><input type="checkbox" id="badOnly">Mali lang ang ipakita</label></div><p id="pairs"></p><p>Pindutin ang salita para marinig: tama muna, saka ang kinanta mo.</p>
+<div id="tbl" tabindex="0" role="region" aria-label="Listahan ng bawat nota"><table><thead><tr><th scope="col">Salita</th><th scope="col">Dapat</th><th scope="col">Kinanta mo</th><th scope="col">Resulta</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 </section><section id="review" hidden aria-label="Detalye ng sheet"><h2 id="rvTitle"></h2><p id="rvSum"></p>
 <label>Linyang kakantahin<select id="vsel"></select></label>
 <ul id="rvWarn"></ul><ul id="rvInfo"></ul>

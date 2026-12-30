@@ -2,200 +2,153 @@
 <html lang="fil">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SingSong</title>
-<meta name="claude:search" content="SingSong is a singing practice game on real piano sheet music, with Twinkle Twinkle Little Star as the song. A recorded grand piano plays and the staff slides past in one unbroken line at the song's tempo and notes light up, the microphone tracks the singer's pitch as a yellow star, and each note turns green or red with an arrow saying to go higher or lower. A report at the end lists what to improve. Blue sky look with white sheet paper. Also: karaoke pitch trainer, vocal trainer, sing-along sheet music.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Old+Standard+TT&display=swap">
-<style>
-/* cobalt night sky, white sheet, yellow star = the singer's voice */
-:root{color-scheme:light;--sky:#2338a6;--deep:#17266f;--star:#ffd23f;--ink:#14183a;--ok:#08804a;--bad:#cf2a1b}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--sky);color:#fff;font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-button,select,input{font:inherit}
-button{min-height:44px;padding:4px 18px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:700;cursor:pointer}
-button.main{background:var(--star);color:var(--ink)}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<meta name="description" content="Magsanay kumanta sa totoong music sheet.">
+<meta name="theme-color" content="#7d1535">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Old+Standard+TT&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<style>
-header{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;padding:12px 20px}
-h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05}
-#msg{font-size:15px;line-height:1.3}
-#songBtn{display:flex;align-items:center;gap:8px;max-width:min(320px,80vw);margin:4px 0;padding:4px 14px}#songName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#songBtn svg{flex:none}
-.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:#5f74dd}
-header>*:not(.sky){position:relative}
-.hud{flex:1 1 330px;display:grid;grid-template-columns:76px 1fr 76px;gap:12px;align-items:center;text-align:center}
-.hud b{display:block;font-size:30px;line-height:1.1}
-.hud span{font-size:14px}
-.gauge{position:relative;height:30px;border-radius:15px;background:var(--deep)}
-.gauge i{position:absolute;left:38%;width:24%;top:0;bottom:0;background:#0fa765}
-.gauge svg{position:absolute;top:-3px;left:50%;width:36px;height:36px;margin-left:-18px;fill:var(--star);stroke:var(--ink);stroke-width:1.5;transition:left .08s linear}
-.ends{display:flex;justify-content:space-between}
-#say{font-size:17px;font-weight:700}
-#leg{background:#dfe5ff;color:var(--ink);padding:6px 20px;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px}
-#leg b{color:var(--bad)}#leg .g{color:var(--ok)}
-</style>
-<header>
-<svg class="sky" aria-hidden="true"><defs><path id="st" d="M0-10 2.9-3.6 9.8-3 4.6 1.7 6.2 8.5 0 4.9-6.2 8.5-4.6 1.7-9.8-3-2.9-3.6Z"/></defs>
-<svg x="97%" y="16%" overflow="visible"><use href="#st" transform="scale(1.6)"/></svg><svg x="2%" y="96%" overflow="visible"><use href="#st" transform="rotate(20) scale(1.5)"/></svg><svg x="56%" y="6%" overflow="visible"><use href="#st" transform="scale(.6)"/></svg></svg>
-<div><h1>SingSong</h1><button id="songBtn"><span id="songName">Twinkle Twinkle Little Star</span><svg width="12" height="8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div id="msg" role="status">Dilaw na bituin = boses mo. Itapat sa nota.</div></div>
-<div class="hud">
-<div><span>Kantahin</span><b id="tgt">C4</b></div>
-<div><div class="gauge"><i></i><svg id="ndl" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#st"/></svg></div><div class="ends"><span>kulang</span><span id="say"></span><span>sobra</span></div></div>
-<div><span id="who">Ikaw</span><b id="you">–</b></div>
-</div>
-<button id="acOpen" hidden>Mag-login</button>
-</header>
-<div id="leg"><span><b class="g">Berde</b> tama</span><span><b>↑</b> taasan ang boses</span><span><b>↓</b> babaan ang boses</span><span><b>×</b> hindi narinig</span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="st" d="M0-10 2.9-3.6 9.8-3 4.6 1.7 6.2 8.5 0 4.9-6.2 8.5-4.6 1.7-9.8-3-2.9-3.6Z"/>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM12 17v-6M9.5 13.5L12 11l2.5 2.5"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></symbol>
+<symbol id="i-low" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-high" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+<symbol id="i-hit" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+<symbol id="i-miss" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h5"/></symbol>
+</defs></svg>
 
-<style>
-#res{background:var(--star);color:var(--ink);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
-#res>strong{font-size:48px;line-height:1}
-#res p{margin:0;flex:1 1 220px}
-#bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;flex:1 1 320px}
-#bars button{flex:1;padding:0;min-height:56px;border-radius:8px;background:#fff;color:var(--ink);position:relative;overflow:hidden;font-size:14px}
-#bars i{position:absolute;left:0;right:0;bottom:0;background:#9fe0bf}
-#bars span{position:relative}
-#res button.go{background:var(--ink)}
-#review{background:#dfe5ff;padding:16px 20px;display:grid;gap:10px;justify-items:start}
-#review h2{margin:0;font-size:26px;line-height:1.1}#review p{margin:0}#review label{font-weight:700;max-width:100%}#review select{max-width:100%;border:2px solid #8b93bd}
-#review ul{margin:0;padding-left:20px;max-width:75ch}#rvInfo:empty{display:none}#rvWarn{color:var(--bad);font-weight:700}
-#hearRow{flex:1 1 100%;order:1}#fix{order:2}#res button:disabled{opacity:.5;cursor:default}
-#fix{flex:1 1 100%;background:#fff;border-radius:12px;padding:14px 18px}
-#each{flex:1 1 100%;order:3;background:#fff;border-radius:12px;padding:14px 18px;display:grid;gap:8px}#each h2{margin:0;font-size:24px;line-height:1.1}#res #each p{flex:none;max-width:70ch}#pairs{font-weight:700}#pairs:empty{display:none}
-#tbl{border:2px solid #dfe5ff;border-radius:10px}#tbl table{width:100%;border-collapse:collapse;font-size:15px}#tbl thead th{position:sticky;top:0;background:#dfe5ff;z-index:1}#tbl th,#tbl td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6eaff}
-#tbl .ln-h th{background:#f4f6ff;font-weight:700}#tbl td button{min-height:36px;padding:2px 12px;background:#eef1ff;color:var(--ink);overflow-wrap:anywhere}#tbl .hit td:last-child{color:var(--ok)}#tbl :is(.low,.high,.miss) td:nth-child(n+3){color:var(--bad);font-weight:700}#tbl .on td{background:#fff3c4}
-#fix h2{margin:0 0 6px;font-size:24px;line-height:1.1}
-#todo{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 28px}
-#todo b{display:block;font-size:18px}#todo span{display:block}#todo .do{margin-top:4px;color:#2338a6;font-weight:700}
-</style>
+<div id="app">
+<div id="pages">
 
-
-<style>
-#paper{flex:1;overflow-y:auto;background:#fff;color:var(--ink);position:relative}
-#sheet{display:block;margin:auto;touch-action:manipulation}
-#clef{display:none}
-.strip{overflow:hidden!important;display:flex;align-items:center}
-.strip #sheet{margin:0;flex:none;will-change:transform}
-.strip #clef{display:block;position:absolute;left:0;top:50%;transform:translateY(-50%);background:#fff;fill:var(--ink)}
-.ln{stroke:#555b7c;stroke-width:1}
-.bar{stroke:var(--ink);stroke-width:1.4}
-#sheet .n text{font:17px "Old Standard TT",Georgia,serif;text-anchor:middle;fill:var(--ink)}
-.n{color:var(--ink);fill:currentColor}
-.n .stem{stroke:currentColor;stroke-width:1.4}
-.n .halo{fill:none}
-.n.now{color:#2338a6}.n.now .halo{fill:#b9c6ff}
-#sheet .n.now text{fill:#2338a6;font-weight:bold}
-#sheet .note.now{color:#2338a6;fill:#2338a6}#sheet .note.hit{color:var(--ok);fill:var(--ok)}#sheet .note:is(.low,.high,.miss){color:var(--bad);fill:var(--bad)}
-.mark{font:700 19px "Baloo 2",sans-serif;fill:var(--bad);text-anchor:middle}
-.n.hit{color:var(--ok)}.n.low,.n.high,.n.miss{color:var(--bad)}
-#sheet .n .mark{font:700 19px "Baloo 2",sans-serif;fill:var(--bad)}
-.tr{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
-#cur{stroke:#2338a6;stroke-width:2}
-#voice{fill:var(--star);stroke:var(--ink);stroke-width:1.2}
-.sel{fill:#eef1ff}
-#count{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:130px;border-radius:50%;background:var(--sky);color:var(--star);display:grid;place-items:center;font:700 80px/1 "Baloo 2",sans-serif;pointer-events:none}
-#count.up{position:absolute;top:auto;bottom:14px;transform:translate(-50%,0);width:76px;height:76px;font-size:46px}
-</style>
-<main id="paper" tabindex="0" aria-label="Music sheet"><section id="res" hidden aria-label="Resulta">
-<strong id="score"></strong><p id="tip"></p><div id="bars"></div><div class="row" id="hearRow"><button class="go" id="hear">Pakinggan ang kanta ko</button><button class="go" id="errs">Mga mali lang</button><button class="go" id="keep">I-save ang take na ito</button><label class="ck"><input type="checkbox" id="both">Isabay ang tamang tono</label></div><button class="go" id="again"></button><button class="go" id="close">Isara</button>
-<div id="fix"><h2>Dapat i-improve</h2><ol id="todo"></ol></div>
-<div id="each"><div class="row"><h2>Bawat nota</h2><label class="ck"><input type="checkbox" id="badOnly">Mali lang ang ipakita</label></div><p id="pairs"></p><p>Pindutin ang salita para marinig: tama muna, saka ang kinanta mo.</p>
-<div id="tbl" tabindex="0" role="region" aria-label="Listahan ng bawat nota"><table><thead><tr><th scope="col">Salita</th><th scope="col">Dapat</th><th scope="col">Kinanta mo</th><th scope="col">Resulta</th></tr></thead><tbody id="rows"></tbody></table></div></div>
-</section><section id="review" hidden aria-label="Detalye ng sheet"><h2 id="rvTitle"></h2><p id="rvSum"></p>
-<label>Linyang kakantahin<select id="vsel"></select></label>
-<ul id="rvWarn"></ul><ul id="rvInfo"></ul>
-<div class="row"><button class="go" id="rvPlay">Pakinggan muna</button><button class="go" id="rvOk">Ayos na</button></div></section><svg id="sheet" role="img" aria-label="Piano sheet ng Twinkle Twinkle Little Star, may lyrics"></svg><svg id="clef" aria-hidden="true"></svg><div id="count" hidden></div></main>
-
-<style>
-footer{padding:10px 20px 12px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-details{flex:1 1 420px}
-summary{cursor:pointer;min-height:32px;font-weight:700}
-.set{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
-label{font-size:14px}
-label select,label input[type=range]{display:block;height:44px;font-size:16px}
-select{border:0;border-radius:10px;background:#fff;color:var(--ink);padding:0 8px}
-input[type=range]{width:130px;accent-color:var(--star)}
-small a{color:inherit}
-.ck{display:flex;align-items:center;gap:6px;height:44px;font-size:15px}
-.ck input{width:22px;height:22px;accent-color:var(--star)}
-</style>
-<footer>
-<div class="row"><button class="main" id="sing">Kumanta (mic)</button><button id="listen">Pakinggan</button><button id="demo">Demo na boses</button><button id="mine" hidden></button><button class="main" id="stop" hidden>Itigil</button></div>
-<details id="opt"><summary>Mga setting</summary><div class="set">
-<label>Bilis: <span id="bv"></span><input type="range" id="bpm" min="40" max="120" step="5" value="80"></label>
-<label>Key<select id="key" autocomplete="off"><option>G</option><option>A</option><option value="Bb">B♭</option><option selected>C</option><option>D</option><option>F</option></select></label>
-<label>Bahagi<select id="part"><option value="-1">Buong kanta</option></select></label>
-<label>Higpit<select id="tol"><option value="1">Madali</option><option value=".6" selected>Normal</option><option value=".35">Mahigpit</option></select></label>
-<label>Simula<select id="intro"><option value="line" selected>Intro: 16 bilang</option><option value="line8">Intro: 8 bilang</option><option value="click">Bilang lang</option></select></label>
-<button id="lineBtn" hidden>Palitan ang linya</button>
-<label class="ck"><input type="checkbox" id="guide" checked>Gabay na tono</label>
-<label class="ck"><input type="checkbox" id="piano" checked>Piano</label>
-<label class="ck"><input type="checkbox" id="loop">Paulit-ulit</label>
-</div><small>SingSong v1.5. Tunog ng piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas. Guhit ng sheet: <a href="https://www.verovio.org">Verovio</a>.</small></details>
-</footer>
-
-<script defer src="score.js"></script>
-<script defer src="app.js"></script>
-<style>
-#acOpen{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#account{border:0;border-radius:18px;padding:0;width:min(400px,calc(100vw - 32px));max-height:calc(100% - 32px);background:#fff;color:var(--ink)}
-#account::backdrop{background:rgb(12 18 60/.7)}
-#acBox{padding:22px 24px;display:grid;gap:14px}
-#acBox h2{margin:0;font-size:28px;line-height:1.1}
-#acTop,.dTop{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#acOut,#acIn,#acForm{display:grid;gap:12px}
-#acForm label{font-size:15px;font-weight:700}
-#acForm input{display:block;width:100%;height:46px;margin-top:2px;padding:0 12px;border:2px solid #8b93bd;border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
-#account :focus-visible{outline-color:#2338a6}
-#account .link{background:none;color:#2338a6;padding:4px 0;text-decoration:underline;text-align:left}
-#account .big{background:var(--star);color:var(--ink)}
-#acGoogle{background:#fff;color:var(--ink);border:2px solid var(--ink)}
-#acMsg{margin:0;color:var(--bad);font-weight:700;overflow-wrap:anywhere}#acMsg:empty{display:none}#acMsg.ok{color:var(--ok)}
-#acWho{font-size:24px;line-height:1.1}#acMail{overflow-wrap:anywhere}
-#acSure{background:#fde8e5;border-radius:12px;padding:12px 14px}#acSure p{margin:0 0 8px}#acYes{background:var(--bad)}
-.or{text-align:center;font-size:15px}
-</style>
-<style>
-#songs,#takes{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 32px));max-height:calc(100% - 32px);background:#fff;color:var(--ink)}
-#songs::backdrop,#takes::backdrop{background:rgb(12 18 60/.7)}#songs :focus-visible,#takes :focus-visible{outline-color:#2338a6}
-#songBox,#takeBox{padding:22px 24px;display:grid;gap:14px}#songBox h2,#takeBox h2{margin:0;font-size:28px;line-height:1.1}#songBox p,#takeBox p{margin:0;font-size:15px}
-:is(#songList,#takeList){list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
-:is(#songList,#takeList) li{display:flex;gap:8px}:is(#songList,#takeList) button{background:#eef1ff;color:var(--ink);border-radius:12px;text-align:left}
-:is(#songList,#takeList) [data-id]{flex:1;overflow-wrap:anywhere}:is(#songList,#takeList) [aria-current]{background:var(--star)}:is(#songList,#takeList) small{display:block;font-weight:500;font-size:14px}
-:is(#songList,#takeList) .rm{color:var(--bad);background:none}#upBtn{background:#2338a6}#scanBtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:23px;background:var(--star);color:var(--ink);font-weight:700;text-decoration:none}#songMsg{font-weight:700;color:var(--bad)}#songMsg:empty{display:none}
-#songX,#takeX{background:none;color:#2338a6;text-decoration:underline;padding:4px 0}
-</style>
-<dialog id="songs" aria-labelledby="songH"><div id="songBox">
-<div class="dTop"><h2 id="songH">Mga kanta</h2><button id="songX">Isara</button></div>
-<ul id="songList"></ul>
-<a id="scanBtn" href="scan/">Kunan ang sheet (photo)</a>
-<button id="upBtn">Mag-upload ng MusicXML</button><input type="file" id="upFile" accept=".musicxml,.mxl,.xml" hidden>
-<p>MusicXML (.musicxml o .mxl). Sa MuseScore: File, Export, MusicXML. Sa browser na ito lang naka-save ang upload mo.</p>
-<p id="songMsg" role="status"></p>
-</div></dialog>
-<dialog id="takes" aria-labelledby="takeH"><div id="takeBox"><div class="dTop"><h2 id="takeH">Mga take ko</h2><button id="takeX">Isara</button></div><p>Tono at oras lang ang naka-save, hindi ang boses mo. Sa browser na ito lang.</p><ul id="takeList"></ul></div></dialog>
-<dialog id="account" aria-labelledby="acTitle"><div id="acBox">
-<div id="acTop"><h2 id="acTitle">Mag-login</h2><button class="link" id="acX">Isara</button></div>
-<div id="acOut">
-<button id="acGoogle">Magpatuloy gamit ang Google</button><div class="or">o gamit ang email</div>
+<section class="pg" id="p-login" hidden aria-label="Login"><div class="wrap leather">
+<button id="skip">Subukan muna</button>
+<div id="hero"><svg class="star" viewBox="-11 -11 22 22" aria-hidden="true"><use href="#st"/></svg><h1>SingSong</h1><svg class="mini" id="loginMini" aria-hidden="true"></svg></div>
+<div class="card"><div id="acBox" class="stack">
+<button class="b solid" id="acGoogle">Magpatuloy sa Google</button><div class="or">o email</div>
 <form id="acForm">
 <label hidden>Pangalan<input id="acName" maxlength="40" autocomplete="nickname"></label>
 <label>Email<input id="acEmail" type="email" required autocomplete="username"></label>
 <label>Password<input id="acPass" type="password" required autocomplete="current-password"></label>
-<button class="big" id="acGo">Mag-login</button></form>
-<button class="link" id="acSwap">Wala pang account? Gumawa</button><button class="link" id="acForgot">Nakalimutan ang password</button>
+<button class="b line" id="acGo">Pumasok</button></form>
+<div class="links"><button class="txt" id="acSwap">Gumawa ng account</button><button class="txt" id="acForgot">Nakalimutan?</button></div>
+<p class="msg" id="acMsg" role="alert"></p>
+</div></div></div></section>
+
+<section class="pg" id="p-home" hidden aria-label="Home"><div class="in">
+<div class="top"><h1 class="grow" id="hi">SingSong</h1><button id="acOpen" hidden>Mag-login</button></div>
+<div id="cont" class="leather stitch"><span class="k" id="contK">Ituloy</span><h2 id="contT"></h2><svg class="mini" id="contM" aria-hidden="true"></svg><button class="b gold" id="contGo">Kumanta</button></div>
+<div class="cols"><div id="up" hidden><h2 id="upT"></h2><div class="chart" id="upC"></div><button class="tip" id="homeTip"><svg class="i"><use href="#i-low"/></svg><span class="grow"></span><svg class="i"><use href="#i-right"/></svg></button></div>
+<div><div class="hd"><h2 id="recH">Kamakailan</h2><a href="#kanta">Lahat</a></div><ul class="rows" id="recent"></ul></div></div>
+<p style="text-align:center"><a href="#tungkol" class="txt about">Tungkol sa SingSong</a></p>
+</div></section>
+
+<section class="pg" id="p-kanta" hidden aria-label="Mga kanta"><div class="in" style="gap:12px">
+<div class="top"><h1 class="grow">Mga kanta</h1><a class="round gold" href="#dagdag" aria-label="Magdagdag ng kanta"><svg class="i"><use href="#i-plus"/></svg></a></div>
+<label class="search"><svg class="i"><use href="#i-search"/></svg><input id="find" type="search" placeholder="Hanapin" aria-label="Hanapin ang kanta"></label>
+<div class="chips"><button class="chip" id="sortBtn"><svg class="i"><use href="#i-sort"/></svg><span></span><svg class="i"><use href="#i-down"/></svg></button><button class="chip" data-f="all" aria-pressed="true">Lahat</button><button class="chip" data-f="new" aria-pressed="false">Bago</button></div>
+<ul class="rows" id="songList"></ul>
+</div></section>
+
+<section class="pg" id="p-dagdag" hidden aria-label="Bagong kanta"><div class="in">
+<div class="top"><a class="back" href="#kanta" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></a><h2>Bagong kanta</h2></div>
+<div class="stack" id="picks"><a class="pick leather stitch" id="scanBtn" href="scan/"><svg class="i"><use href="#i-cam"/></svg><b>Kunan ng litrato</b>Kita ang buong pahina</a>
+<button class="pick lite" id="upBtn"><svg class="i"><use href="#i-file"/></svg><b>Mag-upload</b>MusicXML file</button></div><input type="file" id="upFile" accept=".musicxml,.mxl,.xml" hidden>
+<p class="msg" id="songMsg" role="status"></p>
+</div></section>
+
+<section class="pg" id="p-awit" hidden aria-label="Kanta">
+<div id="sHead"><a class="back" href="#kanta" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></a><h1 id="songName"></h1><div class="stats"><div><span>Pinakamataas</span><b id="stBest">–</b></div><div><span>Nakanta</span><b id="stN">0</b></div></div></div>
+<div id="live"><span class="grow" id="liveT"></span><span id="liveL"></span></div>
+<main id="paper" tabindex="0" aria-label="Music sheet"><section id="review" hidden aria-label="Detalye ng sheet"><h2 id="rvTitle"></h2><p id="rvSum"></p>
+<label>Linyang kakantahin<select id="vsel" class="sl"></select></label><ul id="rvWarn"></ul><ul id="rvInfo"></ul>
+<button class="b solid" id="rvOk">Ayos na</button></section><svg id="sheet" role="img" aria-label="Music sheet"></svg><svg id="clef" aria-hidden="true"></svg></main>
+<p id="msg" role="status"></p>
+<div id="sFoot"><button id="setBtn"><svg class="i"><use href="#i-set"/></svg><span class="grow">Settings</span><small id="setSum"></small><svg class="i"><use href="#i-right"/></svg></button>
+<div class="stack two2"><button class="b gold" id="sing">Kumanta</button><button class="b line" id="listen">Pakinggan muna</button></div></div>
+<div id="panel" class="leather stitch"><div id="icon"><svg class="i" aria-hidden="true"><use id="iconU" href="#i-music"/></svg></div><b id="count" hidden></b>
+<div><strong id="say"></strong><span id="tgt"></span><span id="you"></span></div>
+<div id="gauge" aria-hidden="true"><i></i><svg id="ndl" viewBox="-12 -12 24 24"><use href="#st"/></svg></div>
+<button class="b line" id="stop">Itigil</button></div>
+</section>
+
+<section class="pg" id="p-resulta" hidden aria-label="Resulta"><div class="in">
+<div class="top"><a class="back" href="#awit" aria-label="Isara"><svg class="i"><use href="#i-x"/></svg></a><h2 id="resT"></h2></div>
+<div><div class="big" id="score"></div><p id="tip"></p></div>
+<div id="bars"></div>
+<div class="box"><h2><svg class="i"><use id="fixU" href="#i-low"/></svg><span id="fixT"></span></h2><button class="b gold" id="again"></button><details id="how"><summary>Paano?</summary><ul id="todo"></ul></details></div>
+<div class="two"><a class="b line" href="#nota" id="toNotes">Bawat nota</a><button class="b line" id="hear">Pakinggan</button></div>
+</div></section>
+
+<section class="pg" id="p-nota" hidden aria-label="Bawat nota"><div class="in">
+<div class="top"><a class="back" href="#resulta" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></a><h2>Bawat nota</h2></div>
+<div class="chips"><button class="chip" id="fBad" aria-pressed="true"></button><button class="chip" id="fAll" aria-pressed="false"></button></div>
+<table><thead><tr><th scope="col">Salita</th><th scope="col">Dapat</th><th scope="col">Kinanta</th><th scope="col"><span hidden>Ayos</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="nBar"><p id="nMsg" role="status" hidden></p><button class="b solid" id="errs">Pakinggan ang mali</button></div></section>
+
+<section class="pg" id="p-progreso" hidden aria-label="Progreso"><div class="in">
+<div class="top"><h1>Progreso</h1></div>
+<select id="prSong" class="sl" aria-label="Kanta" style="max-width:340px"></select>
+<div class="chart" id="chart"></div>
+<div><h2 id="takeH">Mga take</h2><ul class="rows" id="takeList"></ul></div>
+</div></section>
+
+<section class="pg" id="p-account" hidden aria-label="Account"><div class="in">
+<div class="top"><a class="back" href="#home" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></a><h2>Account</h2></div>
+<div class="who"><i id="acInit" aria-hidden="true"></i><b id="acWho"></b><span id="acMail"></span></div>
+<div class="menu"><button id="acChange">Palitan ang password</button>
+<a href="#tungkol">Tungkol sa SingSong</a>
+<button id="acLogout">Mag-log out</button><button class="bad" id="acDel">Burahin ang account</button></div>
+<div id="acSure" hidden><p>Sigurado ka? Hindi na ito maibabalik.</p><div class="two"><button class="b line" id="acNo">Huwag</button><button class="b solid" id="acYes">Oo, burahin</button></div></div>
+<p class="msg" id="acMsg2" role="alert"></p>
+</div></section>
+
+<section class="pg" id="p-tungkol" hidden aria-label="Tungkol sa SingSong"><div class="in">
+<div class="top"><button class="back" id="abBack" aria-label="Bumalik"><svg class="i"><use href="#i-left"/></svg></button><h2>Tungkol sa SingSong</h2></div>
+<p>SingSong v2.0. Tono at score lang ang sine-save, hindi ang boses mo. Nasa browser na ito lang ang mga kanta at take.</p><p>Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas. Guhit ng sheet: <a href="https://www.verovio.org">Verovio</a>.</p>
+</div></section>
+
 </div>
-<div id="acIn" hidden><div><b id="acWho"></b><div id="acMail"></div></div>
-<button class="big" id="acLogout">Mag-logout</button><button class="link" id="acDel">Burahin ang account</button>
-<div id="acSure" hidden><p>Sigurado ka? Hindi na ito maibabalik.</p><div class="row"><button id="acYes">Oo, burahin</button><button id="acNo">Huwag</button></div></div></div>
-<p id="acMsg" role="alert"></p>
+<nav id="tabs" aria-label="Mga pahina"><span id="brand">SingSong</span><a href="#home"><svg class="i"><use href="#i-home"/></svg>Home</a><a href="#kanta"><svg class="i"><use href="#i-music"/></svg>Kanta</a><a href="#progreso"><svg class="i"><use href="#i-chart"/></svg>Progreso</a></nav>
+</div>
+
+<dialog id="sorts" aria-labelledby="sortH"><div role="radiogroup" aria-labelledby="sortH"><h2 id="sortH">Ayusin ayon sa</h2></div></dialog>
+
+<dialog id="sets" aria-labelledby="setH"><div><h2 id="setH">Settings</h2>
+<div class="step"><span>Bilis</span><button data-s="bpm" data-d="-1" aria-label="Bagalan"><svg class="i"><use href="#i-minus"/></svg></button><output id="oBpm"></output><button data-s="bpm" data-d="1" aria-label="Bilisan"><svg class="i"><use href="#i-plus"/></svg></button></div>
+<div class="step"><span>Key</span><button data-s="key" data-d="-1" aria-label="Ibaba ang key"><svg class="i"><use href="#i-minus"/></svg></button><output id="oKey"></output><button data-s="key" data-d="1" aria-label="Itaas ang key"><svg class="i"><use href="#i-plus"/></svg></button></div>
+<div class="step"><span>Intro</span><button data-s="intro" data-d="-1" aria-label="Mas maikling intro"><svg class="i"><use href="#i-minus"/></svg></button><output id="oIntro"></output><button data-s="intro" data-d="1" aria-label="Mas mahabang intro"><svg class="i"><use href="#i-plus"/></svg></button></div>
+<div hidden><input type="range" id="bpm" min="40" max="120" value="80"><select id="key" autocomplete="off"><option>G</option><option>A</option><option value="Bb">B♭</option><option selected>C</option><option>D</option><option>F</option></select><select id="intro"><option value="click">Bilang lang</option><option value="line8">8</option><option value="line" selected>16</option></select></div>
+<details id="more"><summary>Iba pa<svg class="i"><use href="#i-down"/></svg></summary><div class="stack">
+<label>Bahagi<select id="part" class="sl"><option value="-1">Buong kanta</option></select></label>
+<label>Higpit<select id="tol" class="sl"><option value="1">Madali</option><option value=".6" selected>Normal</option><option value=".35">Mahigpit</option></select></label>
+<div><label class="ck"><input type="checkbox" id="guide" checked>Tugtugin ang tamang tono</label>
+<label class="ck"><input type="checkbox" id="piano" checked>Piano</label>
+<label class="ck"><input type="checkbox" id="loop">Paulit-ulit</label>
+<label class="ck"><input type="checkbox" id="both">Tamang tono kasabay ng replay</label></div>
+<button class="b line" id="demo">Demo na boses</button>
+<button class="b line" id="lineBtn" hidden>Palitan ang linya</button>
+<button class="txt" id="delSong" hidden style="color:var(--bad)">Burahin ang kanta</button>
+</div></details>
+<button class="b solid" id="setOk" style="margin-top:14px">Tapos</button>
 </div></dialog>
+
+<script defer src="score.js"></script>
+<script defer src="app.js"></script>
 <script type="module" src="account.js"></script>
 </body>
 </html>

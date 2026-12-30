@@ -5,49 +5,48 @@
 <title>Kunan ang sheet - SingSong</title>
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light;--sky:#2338a6;--deep:#17266f;--star:#ffd23f;--ink:#14183a;--ok:#08804a;--bad:#cf2a1b}
+:root{color-scheme:light;--sky:#7d1535;--deep:#7d1535;--star:#f2b84b;--ink:#2b1018;--ok:#1c7a4f;--bad:#c2410c}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--sky);color:#fff;padding:14px 20px}header a{color:#fff}h1{margin:4px 0 0;font-size:clamp(26px,5vw,36px);line-height:1.05}
+header{display:flex;align-items:center;gap:8px;padding:28px 20px 4px;max-width:1100px;margin:auto}header a{width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}header svg,.pick svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}h1{margin:0;font-size:22px;line-height:1.1}.leather{position:relative;color:#fff;background:radial-gradient(120% 120% at 45% 55%,rgb(255 190 205/.1),transparent 45%,rgb(36 0 10/.42)),#7d1535 url(../leather.jpg) 0 0/384px}.pick{width:100%;min-height:220px;border-radius:24px;display:grid;place-content:center;justify-items:center;text-align:center;font-size:15px;cursor:pointer}.pick b{font-size:22px}.pick svg{width:52px;color:var(--star)}.stitch::after{content:"";position:absolute;inset:8px;border:1.5px dashed rgb(242 184 75/.6);border-radius:16px;pointer-events:none}#pick{display:grid;gap:14px;max-width:560px;width:100%;margin:auto}#pick .btn:not(.pick),#pick button{justify-content:center;background:#fff;color:var(--sky);box-shadow:inset 0 0 0 1.5px var(--sky);width:100%;min-height:54px;border-radius:27px}small{font-size:14px;color:#74525c}
 main{max-width:1100px;margin:auto;padding:20px;display:grid;gap:20px}
 h2{margin:0;font-size:24px;line-height:1.1}p{margin:0;max-width:65ch}
 button,.btn{font:inherit;font-weight:700;min-height:46px;padding:6px 20px;border:0;border-radius:23px;background:var(--deep);color:#fff;cursor:pointer;display:inline-flex;align-items:center}
-.main{background:var(--star);color:var(--ink)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #2338a6;outline-offset:2px}
+.main{background:var(--star);color:var(--ink)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #7d1535;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-input[type=file]{position:absolute;width:1px;height:1px;opacity:0}input[type=file]:focus-visible+label{outline:3px solid #2338a6;outline-offset:2px}
-.fld{font-size:15px;font-weight:700}.fld input,.fld select{display:block;font:inherit;font-weight:500;font-size:16px;height:46px;padding:0 10px;border:2px solid #8b93bd;border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}input[type=file]:focus-visible+label{outline:3px solid #7d1535;outline-offset:2px}
+.fld{font-size:15px;font-weight:700}.fld input,.fld select{display:block;font:inherit;font-weight:500;font-size:16px;height:46px;padding:0 10px;border:2px solid #a58690;border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
 .ck{display:flex;align-items:center;gap:8px;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--sky)}
-.note{background:#dfe5ff;border-radius:12px;padding:12px 16px}.warn{background:#fde8e5;border-radius:12px;padding:12px 16px}.warn ul{margin:0;padding-left:20px}
+.note{background:#f4dfe4;border-radius:12px;padding:12px 16px}.warn{background:#fde8e5;border-radius:12px;padding:12px 16px}.warn ul{margin:0;padding-left:20px}
 #shot{max-width:100%;max-height:60vh;border-radius:10px;display:block}
-#bar{height:14px;border-radius:7px;background:#dfe5ff;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
+#bar{height:14px;border-radius:7px;background:#f4dfe4;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
 .two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
-.pane{border:2px solid #dfe5ff;border-radius:12px;overflow:auto;max-height:70vh}.pane img{width:100%;display:block}#score svg{display:block;max-width:100%;height:auto}
-#score .note{background:none;cursor:pointer}#score .note.sel{color:#cf2a1b;fill:#cf2a1b}
+.pane{border:2px solid #f4dfe4;border-radius:12px;overflow:auto;max-height:70vh}.pane img{width:100%;display:block}#score svg{display:block;max-width:100%;height:auto}
+#score .note{background:none;cursor:pointer}#score .note.sel{color:#c2410c;fill:#c2410c}
 #edit{position:sticky;bottom:0;background:var(--sky);color:#fff;border-radius:14px;padding:12px 16px}#edit .fld input,#edit .fld select{border:0}
-footer{padding:16px 20px;font-size:14px;background:#eef1ff}footer p{max-width:90ch}
+footer{padding:16px 20px;font-size:14px;background:#fbf4f6}footer p{max-width:90ch}footer a{color:var(--sky)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><a href="../">Balik sa SingSong</a><h1>Kunan ang sheet</h1></header>
+<header><a href="../#dagdag" aria-label="Bumalik"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><h1>Kunan ng litrato</h1></header>
 <main>
-<section id="pick" class="row" style="gap:14px">
-<p>Kunan nang malinaw: ilapat ang libro, itapat ang phone, at dapat mabilang mo ang 5 guhit ng staff. Isang pahina bawat kuha.</p>
-<div class="row"><input type="file" id="cam" accept="image/*" capture="environment"><label for="cam" class="btn main">Kunan ng photo</label>
-<input type="file" id="file" accept="image/*"><label for="file" class="btn">Pumili ng photo</label><button id="sample">Subukan ang halimbawa</button></div>
-<p class="note">Sa device mo mismo binabasa ang photo. Hindi ito ina-upload. Sa unang gamit, may mga 140 MB na ida-download, kaya mag-WiFi muna. Mga kalahati hanggang isang minuto bawat pahina sa computer.</p>
+<section id="pick">
+<input type="file" id="cam" accept="image/*" capture="environment"><label for="cam" class="pick leather stitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><b>Buksan ang camera</b>Ilapat ang libro. Isang pahina bawat kuha.</label>
+<input type="file" id="file" accept="image/*"><label for="file" class="btn">Pumili ng litrato</label><button id="sample">Subukan ang halimbawa</button>
+<small>Unang gamit: mga 140 MB ang ida-download, kaya mag-WiFi. Hindi ina-upload ang litrato mo.</small>
 </section>
-<section id="look" hidden style="display:grid;gap:14px"><img id="shot" alt="Ang photo mo"><p id="sharp" role="status"></p><div class="row"><button class="main" id="go">Basahin</button><label class="ck"><input type="checkbox" id="fast"> Mabilis: melody lang, walang bass</label></div></section>
+<section id="look" hidden style="display:grid;gap:14px"><img id="shot" alt="Ang photo mo"><p id="sharp" role="status"></p><div class="row"><button class="main" id="go">Basahin</button><label class="ck"><input type="checkbox" id="fast"> Mabilis (melody lang)</label></div></section>
 <section id="work" hidden style="display:grid;gap:10px"><h2 id="stage">Inihahanda…</h2><div id="bar"><i></i></div><p id="sub" role="status"></p></section>
 <section id="oops" class="warn" hidden role="alert"></section>
 <section id="done" hidden style="display:grid;gap:16px">
-<h2>Nabasa na. Ihambing sa photo mo.</h2><p id="sum"></p><div id="warn" class="warn" hidden></div>
+<h2>Tama ba ang nabasa?</h2><p id="sum"></p><div id="warn" class="warn" hidden></div>
 <div class="row"><label class="fld">Pangalan ng kanta<input id="title" maxlength="80"></label><label class="fld">Bilis (bpm)<input id="tempo" type="number" min="30" max="240" value="90"></label><label class="fld" id="vf">Lyrics<select id="verse"></select></label></div>
-<p>May mali? Pindutin ang nota sa kanan para itama.</p>
+<p>Pindutin ang maling nota para itama.</p>
 <div class="two"><div class="pane"><img id="shot2" alt="Ang photo mo"></div><div class="pane" id="score"></div></div>
 <div id="edit" hidden><div class="row"><b id="what"></b><button data-e="up">Taasan</button><button data-e="down">Babaan</button><button data-e="sharp" aria-label="Sharp">♯</button><button data-e="flat" aria-label="Flat">♭</button><button data-e="nat" aria-label="Natural">♮</button>
 <label class="fld">Haba<select id="len"></select></label><label class="fld">Lyrics<input id="word" size="10"></label><button data-e="rest">Gawing pahinga</button><button data-e="undo">Ibalik</button></div></div>
-<div class="row"><button class="main" id="use">Kantahin sa SingSong</button><button id="again">Ibang photo</button></div>
+<div class="row"><button class="main" id="use">Kantahin</button><button id="again">Ibang litrato</button></div>
 </section>
 </main>
 <footer><p>Uses homr (<a href="https://github.com/liebharc/homr">github.com/liebharc/homr</a>), licensed under AGPL-3.0. Source nang walang binago: <a href="homr.zip">homr.zip</a>. homr model weights by the homr contributors, CC BY-SA 4.0, ginawang float16 ang ilang weights. Lyrics: Tesseract, Apache 2.0. Guhit: Verovio.</p></footer>

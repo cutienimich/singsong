@@ -6,6 +6,7 @@ Kasama na ang Twinkle Twinkle Little Star para subukan. Puwedeng mag-upload ng s
 
 ## Mga bersyon
 
+- **v2.0**: bagong itsura (maroon na leather) at hiwalay na mga pahina: login, home, mga kanta (hanap at ayos), kanta, resulta, bawat nota, progreso, account. Kusang nase-save ang score.
 - **v1.5**: pagbasa ng photo ng sheet (nota at lyrics), upload ng MusicXML, account, intro na 16 bilang, mas buong tunog ng piano.
 - **v1**: Twinkle Twinkle, mic, score, at report.
 
@@ -21,8 +22,8 @@ Bago magsimula, tinutugtog ng piano ang huling linya ng kanta (16 bilang, o 8) p
 
 ## Laman
 
-- `index.html`: page at itsura. Walang build step, walang server.
-- `app.js`: laro (guhit, tugtog, mic, score, report, mga kanta).
+- `index.html`: mga pahina. `style.css`: itsura. `leather.jpg`: sariling gawang texture. Walang build step, walang server.
+- `app.js`: laro at mga pahina (guhit, tugtog, mic, score, report, mga kanta).
 - `score.js`: tagabasa ng MusicXML. Eksaktong nota at oras, isinusulat nang buo ang repeat, D.C., at D.S.
 - `account.js`: login at account (Firebase Authentication).
 - `firebase-config.js`: Firebase project. Habang `null`, nakatago ang account button.
@@ -36,7 +37,7 @@ Kailangan ng HTTPS para gumana ang mic. HTTPS na ang GitHub Pages.
 
 ## Privacy
 
-Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Kapag nag-save ng take, tono, oras, at score lang ang itinatago, sa browser lang ng user. Sa device din binabasa ang photo ng sheet. Ang uploaded sheet ay nasa browser lang ng user (IndexedDB).
+Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Pagkatapos kumanta, tono, oras, at score lang ang itinatago (huling 40 bawat kanta), sa browser lang ng user. Sa device din binabasa ang photo ng sheet. Ang uploaded sheet ay nasa browser lang ng user (IndexedDB).
 Kung gagawa ng account: pangalan at email lang ang itinatago, sa Firebase Authentication. Hindi nakikita ng app ang password. Puwedeng burahin ang account anumang oras.
 
 ## Credits

@@ -52,7 +52,7 @@ function draw(){
   song.vr?drawScore():drawTwinkle();
   res.forEach((r,i)=>r&&paint(i));last=null;pts.forEach(plot);
   const l=song.lines[+$('part').value],b=run?Math.max(run.from,Math.min(run.pos,run.to)):l?Math.max(l.from,(notes.find(n=>n.b>=l.from-1e-6)||l).b??l.from):notes[0].b;
-  cursor(b,null,true);if(!run)light(b);
+  cursor(b,null,true);
 }
 function drawTwinkle(){
   // While playing: one unbroken staff that slides. Otherwise: the full page.
@@ -72,7 +72,7 @@ function drawTwinkle(){
     const ks=k.sh?[[38,24],[35,21],[39,25]]:[[34,20],[37,23]];
     for(let j=0;j<nk;j++)p+=gl(k.sh?'sharp':'flat',m0+33+j*9,t+(38-ks[j][0])*H)+gl(k.sh?'sharp':'flat',m0+33+j*9,u+(26-ks[j][1])*H);
     if(!s.i)for(const y of[t,u])p+=gl('four',m0+33+nk*9,y+S)+gl('four',m0+33+nk*9,y+3*S);
-    o+=`<g fill="#14183a">${p}</g>`;
+    o+=`<g fill="#2b1018">${p}</g>`;
   }
   chords.forEach((h,i)=>{const{s,x}=xyT(h.b),y0=s.y+YB,ds=h.ds.map(d=>d+k.k),ys=ds.map(d=>y0+(26-d)*H),up=ds[1]<22,x0=x-5;
     o+=`<g class="n" id="c${i}">${ds.map((d,j)=>ledger(x0,d,26,y0)+gl(head(h.len),x0,ys[j])).join('')}${h.len<4?(up?V(x0+10,ys[0],ys[2]-30,'stem'):V(x0+.7,ys[2],ys[0]+30,'stem')):''}</g>`});
@@ -145,7 +145,7 @@ function plot(p){ // voice trail
   if(p.m==null){last=null;return}
   const{s,x}=view.xy(p.b),y=view.yv(p.m,p.b);
   if(last&&last.s==s.i&&last.ok==p.ok&&last.n<300){last.n++;last.el.setAttribute('d',last.el.getAttribute('d')+`L${x.toFixed(1)} ${y.toFixed(1)}`)}
-  else{const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('class','tr');el.style.stroke=p.ok?'#08804a':'#cf2a1b';
+  else{const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('class','tr');el.style.stroke=p.ok?'#1c7a4f':'#c2410c';
     el.setAttribute('d',last&&last.s==s.i?`M${last.x} ${last.y}L${x} ${y}`:`M${x} ${y}L${x} ${y}`);$('trace').append(el);last={el,n:0}}
   Object.assign(last,{s:s.i,x,y,ok:p.ok});
 }
@@ -164,8 +164,8 @@ const at=(a,b)=>{const i=near(a,b),n=a[i];return n&&b>=n.b-1e-6&&b<n.b+n.len-1e-
 function light(b){
   const i=at(notes,b),j=song.vr?-1:at(song.chords,b);if(i*1000+j===lit)return;lit=i*1000+j;
   $('sheet').querySelectorAll('.now').forEach(e=>e.classList.remove('now'));$('halo')?.remove();
-  if(i>=0){view.els(i).forEach(e=>e.classList.add('now'));$('tgt').textContent=nm(midi(notes[i]));
-    const h=view.halo&&view.halo(i);if(h)$('back').insertAdjacentHTML('beforeend',`<circle id="halo" cx="${h.x}" cy="${h.y}" r="13" fill="#b9c6ff"/>`)}
+  if(i>=0){view.els(i).forEach(e=>e.classList.add('now'));$('tgt').textContent=say(midi(notes[i]));$('liveL').textContent=`${notes[i].ph+1} / ${song.lines.length}`;
+    const h=view.halo&&view.halo(i);if(h)$('back').insertAdjacentHTML('beforeend',`<circle id="halo" cx="${h.x}" cy="${h.y}" r="13"/>`)}
   view.lit(b).forEach(e=>e.classList.add('now'));
 }
 
@@ -238,7 +238,7 @@ function demoPitch(b){const i=at(notes,b);if(i<0)return null;const n=notes[i],r=
 let noPiano=false;
 async function start(mode){
   if(run||fixing)return;
-  $('res').hidden=true;
+  go('awit');$('msg').textContent='';
   ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
   try{await ctx.resume()}catch(e){}
   if(mode=='sing'){
@@ -246,7 +246,7 @@ async function start(mode){
     try{
       mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     }catch(e){
-      $('msg').textContent=e&&e.name=='NotFoundError'?'Walang nakitang mic. Subukan ang Demo na boses.':'Hindi mabuksan ang mic dito. Payagan ang mic, o buksan sa browser ng computer. Puwede muna ang Demo na boses.';return}
+      $('msg').textContent=e&&e.name=='NotFoundError'?'Walang nakitang mic. Isaksak muna ang mic.':'Hindi mabuksan ang mic. Payagan ito sa browser, saka ulitin.';return}
     an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);ctx.createMediaStreamSource(mic).connect(an);
   }
   if(!Object.keys(smp).length)$('msg').textContent='Nilo-load ang piano…';
@@ -271,7 +271,8 @@ function begin(mode){
   run={mode,from,to,rate,cs,cn:c.n,pos:from,intro:null,st:notes.map(()=>[]),next:notes.findIndex(n=>n.b>=from-1e-6),ts:0,ev:[],e:0};
   run.t=b=>(song.sec(b)-song.sec(from))/rate;
   $('paper').scrollTop=0;
-  try{draw()}catch(e){run=null;stopMic();$('msg').textContent='Hindi maiguhit ang sheet na ito.';return}
+  lock(true);$('review').hidden=true;
+  try{draw()}catch(e){run=null;stopMic();lock(false);$('msg').textContent='Hindi maiguhit ang sheet na ito.';return}
   const inside=n=>n.b>=from-1e-6&&n.b<to-1e-6;
   if(mode=='listen'||(play?$('both').checked:$('guide').checked))for(const n of notes)if(inside(n))run.ev.push({b:n.b,len:n.len,m:midi(n),v:play?.5:.8});
   if($('piano').checked)for(const h of song.chords)if(inside(h))for(const m of h.midis)run.ev.push({b:h.b,len:h.len,m:m+shift(),v:song.vr?.26:.34});
@@ -287,14 +288,20 @@ function begin(mode){
   run.t0=ctx.currentTime+.2+lead;
   if(play){run.k=0;sung(play.pts,b=>run.t0+run.t(b))}
   else if(!run.intro)for(let i=0;i<c.n;i++)tick(run.t0-(c.n-i)*cs,!i);
-  lock(true);$('review').hidden=true;
-  $('who').textContent=mode=='demo'||play&&play.mode=='demo'?'Demo':play?'Kinanta mo':'Ikaw';
-  run.msg=mode=='sing'?'Naka-on ang mic. Mag-headphones para tama ang basa.':mode=='demo'?'Gawa-gawang boses ito, hindi ikaw.':play?'Ito ang tonong kinanta mo, tinugtog ng app. Hindi ito recording ng boses.':'Makinig. Sundan ang nota.';
-  $('msg').textContent=run.intro?'Intro muna. Kunin ang tono, pumasok pagkatapos ng 1.':run.msg;$('count').classList.toggle('up',!!run.intro);
+  run.msg=mode=='sing'?'Mag-headphones para tama ang basa.':mode=='demo'?'Demo lang ito.':play?'Tono mo ito, hindi recording.':'';
+  document.body.classList.toggle('quiet',mode=='listen');$('msg').textContent=run.msg;hint('music',run.intro?'Intro':mode=='listen'?'Makinig':'Handa');$('you').textContent='';
   if(noPiano&&!Object.keys(smp).length)$('msg').textContent+=' Hindi na-load ang piano, kaya simpleng tunog muna.';
   requestAnimationFrame(frame);
 }
-function lock(on){$('stop').hidden=!on;for(const i of['sing','listen','demo'])$(i).hidden=on;$('mine').hidden=on||!saved.length;$('opt').inert=on;$('songBtn').disabled=on}
+function lock(on){document.body.classList.toggle('run',on);$('liveT').textContent=song.title;if(!on)$('liveL').textContent=''}
+// One big word for what to do now. It waits a moment before changing, so it can be read.
+let hk='',ht=0;
+function hint(ic,word,soft){
+  const k=ic+word,n=performance.now();if(k===hk){ht=n;return}if(soft&&n-ht<140)return;hk=k;ht=n;
+  $('iconU').setAttribute('href','#i-'+ic);$('say').textContent=word;$('say').classList.toggle('long',word.length>12);
+}
+const HINT={hit:['hit','Tama!'],low:['low','Taasan'],high:['high','Babaan']};
+const needle=(d,tol)=>{$('ndl').style.top=d==null?'50%':50-Math.max(-1,Math.min(1,d/tol/4))*42+'%'};
 function stopMic(){if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
 function judge(i){
   const du=run.t(notes[i].b+notes[i].len)-run.t(notes[i].b),a=run.st[i].filter(x=>x.t>Math.min(.1,du*.3)).map(x=>x.d);
@@ -311,11 +318,11 @@ function frame(now){
   const T=now/1000-R.off-R.t0,b=T<0?R.from-1e-3:song.beat(T*R.rate+song.sec(R.from));R.pos=Math.max(b,R.from);
   const real=ctx.currentTime-R.t0; // queue sounds a second ahead
   while(R.e<R.ev.length&&R.ev[R.e].t<real+1){const e=R.ev[R.e++];if(e.t>real-.05)tone(e.m,Math.max(ctx.currentTime,R.t0+e.t),Math.max(.05,e.d*.98),e.v,e.v>.5?.16:.3)}
-  const cd=$('count');cd.hidden=T>=0||R.mode=='replay';if(T>=0&&R.intro){R.intro=null;$('msg').textContent=R.msg}if(T<0)cd.textContent=Math.min(R.cn,Math.ceil(-T/R.cs));
+  const cd=$('count');cd.hidden=T>=0||R.mode=='replay';$('icon').hidden=!cd.hidden;if(T>=0&&!R.in){R.in=1;R.intro=null;if(R.mode=='sing'||R.mode=='demo')hint('music','Kanta na!')}if(T<0)cd.textContent=Math.min(R.cn,Math.ceil(-T/R.cs));
   const p=Math.min(Math.max(b,R.from),R.to-.001);
   if(R.mode=='replay'){
     let q=null;while(R.k<take.pts.length&&take.pts[R.k][0]<=b){q=take.pts[R.k++];const pt={b:q[0],m:q[1]==null?null:q[1]+shift(),ok:!!q[2]};pts.push(pt);plot(pt)}
-    if(q){R.m=q[1]==null?null:q[1]+shift();const i=at(notes,q[0]);$('you').textContent=R.m==null?'–':nm(R.m);const d=R.m==null||i<0?null:R.m-midi(notes[i]);$('say').textContent=d==null?'':q[2]?'Tama!':d<0?'↓ Mababa':'↑ Mataas';$('ndl').style.left=d==null?'50%':50+Math.max(-1,Math.min(1,d/+$('tol').value/4))*46+'%'}
+    if(q){R.m=q[1]==null?null:q[1]+shift();const i=at(notes,q[0]);$('you').textContent=R.m==null?'':'Kinanta mo: '+say(R.m);const d=R.m==null||i<0?null:R.m-midi(notes[i]);if(d!=null)q[2]?hint('hit','Tama!',1):d<0?hint('low','Mababa',1):hint('high','Mataas',1);needle(d,+$('tol').value)}
     while(R.next>=0&&R.next<notes.length&&T>=R.t(notes[R.next].b+notes[R.next].len)-1e-4&&notes[R.next].b<R.to-1e-6){const i=R.next++;if(take.res[i]){res[i]=take.res[i];paint(i)}}
   }else if(R.mode!='listen'&&now-R.ts>28){
     R.ts=now;let m=null;const sb=T<0?R.from-1:song.beat(Math.max(0,T-(R.mode=='sing'?.06:0))*R.rate+song.sec(R.from));
@@ -328,9 +335,9 @@ function frame(now){
       R.st[i].push({t:R.t(sb)-R.t(notes[i].b),d:diff});
       const pt={b:sb,m,ok};pts.push(pt);plot(pt);
     }
-    $('you').textContent=R.raw==null?'–':nm(R.raw);
-    $('say').textContent=diff==null?'':ok?'Tama!':diff<0?'↑ Taasan mo':'↓ Babaan mo';
-    $('ndl').style.left=diff==null?'50%':50+Math.max(-1,Math.min(1,diff/tol/4))*46+'%';
+    $('you').textContent=R.raw==null?'':'Ikaw: '+say(R.raw);
+    if(T>=0&&diff!=null)hint(...HINT[ok?'hit':diff<0?'low':'high'],1);
+    needle(T<0?null:diff,tol);
   }
   light(p);cursor(p,at(notes,p)<0&&song.vr?null:R.m);
   if(R.mode!='listen'&&R.mode!='replay')while(R.next>=0&&R.next<notes.length&&notes[R.next].b<R.to-1e-6&&T-(R.mode=='sing'?.06:0)>=R.t(notes[R.next].b+notes[R.next].len)-1e-4)judge(R.next++);
@@ -343,12 +350,13 @@ function frame(now){
 function end(done){
   const R=run;if(!R)return;run=null;
   out.gain.setTargetAtTime(0,ctx.currentTime,.05);const o=out;setTimeout(()=>o.disconnect(),400);
-  stopMic();
-  draw();$('paper').scrollTop=Math.max(0,view.xy(Math.max(R.from,Math.min(R.pos,R.to-.5))).s.y-20);
-  lock(false);$('count').hidden=true;$('you').textContent='–';$('say').textContent='';$('ndl').style.left='50%';
+  stopMic();lock(false);
+  if(R.page!=='gone')draw();if(view)$('paper').scrollTop=Math.max(0,view.xy(Math.max(R.from,Math.min(R.pos,R.to-.5))).s.y-20);
+  $('count').hidden=true;$('icon').hidden=false;$('you').textContent='';hk='';needle(null);
   $('sheet').querySelectorAll('.now').forEach(e=>e.classList.remove('now'));$('halo')?.remove();$('voice').style.display='none';
-  $('msg').textContent='Dilaw na bituin = boses mo. Itapat sa nota.';
-  if(R.mode=='replay')return reopen();
+  $('msg').textContent='';
+  if(R.page==='gone')return;
+  if(R.mode=='replay'){reopen();return go('resulta',1)}
   if(done&&R.mode!='listen')result(R);
 }
 let weak=0,slow=false;
@@ -393,7 +401,8 @@ function result(R){ // everything needed to look at, or hear, this try again. Pi
   take={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),song:song.id,voice:song.voice||'',title:song.title,at:Date.now(),mode:R.mode,bpm:+$('bpm').value,key:$('key').value,part:$('part').value,
     pc:Math.round(100*all.reduce((a,x)=>a+x.p,0)/all.length),hit:all.filter(x=>x.k=='hit').length,n:all.length,ph,todo:advise(R),res:notes.map((_,i)=>res[i]||null),
     pts:pts.map(p=>[+p.b.toFixed(3),p.m==null?null:+(p.m-shift()).toFixed(2),p.ok?1:0])};
-  showTake();
+  if(R.mode=='sing')takes.put(take).then(async()=>{const l=await takes.all(take.song);for(const t of l.slice(40))await takes.del(t.id);refresh()}).catch(()=>{});
+  showTake();go('resulta');
 }
 // Note names as sung in class: So (G). No octave, since any octave counts as right.
 const SOL={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'So',A:'La',B:'Ti'},say=m=>{const n=nm(m).replace(/-?\d+$/,'');return`${SOL[n[0]]}${n.slice(1)} (${n})`};
@@ -410,31 +419,38 @@ function noteRows(T){
       else{kind=x.k;how=`${x.k=='low'?'↑ Taasan':'↓ Babaan'} nang ${steps(d)}`}}
     return{i,w:notes[i].w||'',want:say(want),got,how,kind,ph:notes[i].ph}}).filter(Boolean);
 }
+let onlyBad=true;
+const ico=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 function showNotes(){
-  const L=noteRows(take),only=$('badOnly').checked,C={};for(const x of L)if((x.kind=='low'||x.kind=='high')&&x.want!==x.got){const k=x.want+' → '+x.got;C[k]=(C[k]||0)+1}
-  const top=Object.entries(C).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  $('pairs').textContent=top.length?'Madalas magpalit: '+top.map(([k,n])=>`dapat ${k.replace(' → ',', naging ')} (${n} beses)`).join('; ')+'.':L.every(x=>x.kind=='hit')?'Tama ang lahat ng nota.':'';
-  let ph=-1;$('rows').innerHTML=L.filter(x=>!only||x.kind!='hit').map(x=>{const h=x.ph!==ph?`<tr class="ln-h"><th colspan="4" scope="colgroup">Linya ${x.ph+1}: ${esc(song.lines[x.ph].name)}</th></tr>`:'';ph=x.ph;
-    return h+`<tr class="${x.kind}" data-i="${x.i}"><td><button aria-label="Pakinggan: ${esc(x.w||x.want)}">${esc(x.w.replace(/-$/,'')||'♪')}</button></td><td>${x.want}</td><td>${x.got}</td><td>${x.how}</td></tr>`}).join('')||'<tr><td colspan="4">Walang mali.</td></tr>';
+  const L=noteRows(take),bad=L.filter(x=>x.kind!='hit').length;
+  $('fBad').textContent='Mali '+bad;$('fAll').textContent='Lahat '+L.length;$('fBad').setAttribute('aria-pressed',onlyBad);$('fAll').setAttribute('aria-pressed',!onlyBad);$('errs').disabled=!bad;
+  let ph=-1;$('rows').innerHTML=L.filter(x=>!onlyBad||x.kind!='hit').map(x=>{const h=x.ph!==ph?`<tr class="ln-h"><th colspan="4" scope="colgroup">Linya ${x.ph+1}</th></tr>`:'';ph=x.ph;
+    return h+`<tr class="${x.kind}" data-i="${x.i}"><td><button aria-label="Pakinggan: ${esc(x.w||x.want)}">${esc(x.w.replace(/-$/,'')||'♪')}</button></td><td>${x.want}</td><td>${x.got}</td><td><span title="${esc(x.how)}" role="img" aria-label="${esc(x.how)}">${ico(x.kind)}</span></td></tr>`}).join('')||'<tr><td colspan="4">Walang mali. Ang galing!</td></tr>';
 }
 function showTake(){
   showNotes();
   const T=take,ph=T.ph;weak=ph.reduce((w,v,k)=>v!=null&&(w<0||v<ph[w])?k:w,-1);
-  $('score').textContent=T.pc+'%';
-  $('tip').textContent=`${T.mode=='demo'?'Demo: ':''}${T.hit} sa ${T.n} nota ang tama.`;
-  $('bars').innerHTML=ph.map((v,k)=>v==null?'':`<button data-k="${k}" aria-label="Linya ${k+1}, ${Math.round(v*100)}%"><i style="height:${v*100}%"></i><span>Linya ${k+1}<br>${Math.round(v*100)}%</span></button>`).join('');
+  const of=k=>T.res.filter((x,i)=>x&&notes[i].ph===k),n=k=>of(k).filter(x=>x.k=='hit').length;
+  $('resT').textContent=(T.mode=='demo'?'Demo: ':'')+T.title;$('score').textContent=T.pc+'%';$('tip').textContent=`${T.hit} sa ${T.n} nota`;
+  $('bars').innerHTML=ph.map((v,k)=>v==null?'':`<button data-k="${k}"${k===weak&&v<.8?' class="weak"':''} aria-label="Linya ${k+1}: ${n(k)} sa ${of(k).length}"><span>${k+1}</span><i><i style="width:${v*100}%"></i></i><span>${n(k)}/${of(k).length}</span></button>`).join('');
   slow=ph[weak]<.8&&+$('bpm').value>+$('bpm').min;
-  $('again').textContent=`Ulitin ang linya ${weak+1}`+(slow?', mas mabagal':'');
-  $('todo').innerHTML=T.todo.map(x=>`<li><b>${x.t}</b><span>${x.e}</span><span class="do">${x.g}</span></li>`).join('');
-  const kept=saved.some(t=>t.id===T.id);$('keep').textContent=kept?'Naka-save na':'I-save ang take na ito';$('keep').disabled=kept;
-  $('errs').hidden=!T.res.some(x=>x&&x.k!='hit');$('hear').disabled=!T.pts.some(p=>p[1]!=null);
-  $('res').hidden=false;$('again').dataset.mode=T.mode;$('paper').scrollTo({top:0});
+  const f=worst(T);$('fixT').textContent=f.t;$('fixU').setAttribute('href','#i-'+f.k);
+  $('again').textContent=T.hit===T.n?'Ulitin':`Ulitin ang linya ${weak+1}`;
+  $('todo').innerHTML=T.todo.map(x=>`<li><b>${x.t}</b><span>${x.e}</span><span class="do">${x.g}</span></li>`).join('');$('how').open=false;
+  $('hear').disabled=!T.pts.some(p=>p[1]!=null);$('again').dataset.mode=T.mode=='demo'?'demo':'sing';
+}
+// The one thing to fix first: the weakest line, and which way it misses
+function worst(T){
+  const w=T.ph.reduce((w,v,k)=>v!=null&&(w<0||v<T.ph[w])?k:w,-1),c={low:0,high:0,miss:0};
+  if(T.hit===T.n||w<0)return{k:'hit',t:'Malinis ang kanta',w:-1};
+  T.res.forEach((x,i)=>{if(x&&x.k!='hit'&&(T.song!==song.id||notes[i].ph===w))c[x.k]++});
+  const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return{k,w,t:`${{low:'Taasan',high:'Babaan',miss:'Buuin'}[k]} ang linya ${w+1}`};
 }
 function reopen(){ // put the whole try back on the page
   res=take.res.slice();pts=take.pts.map(p=>({b:p[0],m:p[1]==null?null:p[1]+shift(),ok:!!p[2]}));draw();$('sheet').querySelectorAll('.now').forEach(e=>e.classList.remove('now'));$('halo')?.remove();showTake();
 }
 async function audio(){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();try{await ctx.resume()}catch(e){}if(!await ready){ready=loadPiano();await ready}}
-async function hear(){if(run||fixing||!take)return;await audio();$('res').hidden=true;begin('replay')}
+async function hear(){if(run||fixing||!take)return;await audio();go('awit',1);begin('replay')}
 
 // Only the mistakes: first the right notes on the piano, then what was sung
 let fixing=null;
@@ -442,58 +458,57 @@ async function onlyErrors(one){ // one: play just this note, and keep the report
   if(run||fixing||!take)return;await audio();const stay=one>=0;
   const G=stay?[{i:[one]}]:[];if(!stay)take.res.forEach((x,i)=>{if(!x||x.k=='hit')return;const g=G[G.length-1];if(g&&g.i[g.i.length-1]===i-1&&g.i.length<3&&notes[i].b-(notes[i-1].b+notes[i-1].len)<1)g.i.push(i);else G.push({i:[i]})});
   if(!G.length)return;
-  res=take.res.slice();pts=take.pts.map(p=>({b:p[0],m:p[1]==null?null:p[1]+shift(),ok:!!p[2]}));if(!stay){$('res').hidden=true;draw()}mixer();lock(true);
+  res=take.res.slice();pts=take.pts.map(p=>({b:p[0],m:p[1]==null?null:p[1]+shift(),ok:!!p[2]}));if(!stay){go('awit',1);lock(true);document.body.classList.add('quiet');draw();$('msg').textContent=''}mixer();$('icon').hidden=false;$('count').hidden=true;needle(null);
   const rate=+$('bpm').value/song.base*.8,word=n=>n.w?n.w.replace(/-$/,''):nm(midi(n)),rows=new Map(noteRows(take).map(x=>[x.i,x])),F=fixing={G,j:-1,t:0,stay};
   const next=()=>{
     if(fixing!==F)return;F.j++;const g=G[F.j>>1],mineNow=F.j%2;if(!g)return stopFix();
-    const a=notes[g.i[0]],z=notes[g.i[g.i.length-1]],from=a.b,to=z.b+z.len,t0=ctx.currentTime+(mineNow?.35:.55),T=b=>t0+(song.sec(b)-song.sec(from))/rate,w=g.i.map(i=>word(notes[i])).join(' '),names=k=>g.i.map(i=>rows.get(i)[k]).join(', '),kinds=[...new Set(g.i.map(i=>rows.get(i).how))].join('; ');
-    $('sheet').querySelectorAll('.now').forEach(e=>e.classList.remove('now'));g.i.forEach(i=>view.els(i).forEach(e=>e.classList.add('now')));
-    const s=view.xy(from).s,p=$('paper');if(!stay&&(s.y<p.scrollTop||s.y+s.h>p.scrollTop+p.clientHeight))p.scrollTo({top:Math.max(0,s.y-20),behavior:calm()});cursor(from,null,true);
-    $('msg').textContent=(stay?`“${w}”. `:`Mali ${(F.j>>1)+1} sa ${G.length}, “${w}”. `)+(mineNow?`Kinanta mo: ${names('got')}. ${kinds}.`:`Dapat: ${names('want')}.`);$('tgt').textContent=nm(midi(a));$('you').textContent='–';
+    const a=notes[g.i[0]],z=notes[g.i[g.i.length-1]],from=a.b,to=z.b+z.len,t0=ctx.currentTime+(mineNow?.35:.55),T=b=>t0+(song.sec(b)-song.sec(from))/rate,w=g.i.map(i=>word(notes[i])).join(' '),names=k=>g.i.map(i=>rows.get(i)[k]).join(', ');
+    $('sheet').querySelectorAll('.now').forEach(e=>e.classList.remove('now'));if(!stay){g.i.forEach(i=>view.els(i).forEach(e=>e.classList.add('now')));
+    const s=view.xy(from).s,p=$('paper');if(s.y<p.scrollTop||s.y+s.h>p.scrollTop+p.clientHeight)p.scrollTo({top:Math.max(0,s.y-20),behavior:calm()});cursor(from,null,true)}
+    if(stay)$('nMsg').textContent=mineNow?'Kinanta mo: '+names('got'):'Dapat: '+names('want');
+    else{hint(mineNow?rows.get(g.i[0]).kind:'music',names(mineNow?'got':'want'));$('tgt').textContent=mineNow?'Kinanta mo':'Dapat';$('you').textContent=`“${w}”`;$('liveL').textContent=`${(F.j>>1)+1} / ${G.length}`}
     let end=T(to);
-    if(mineNow){const P=take.pts.filter(q=>q[0]>=from-1e-3&&q[0]<=to+1e-3);sung(P,T);const v=P.filter(q=>q[1]!=null).map(q=>q[1]).sort((x,y)=>x-y);if(v.length)$('you').textContent=nm(v[v.length>>1]+shift());else end=t0+.6}
+    if(mineNow){const P=take.pts.filter(q=>q[0]>=from-1e-3&&q[0]<=to+1e-3);sung(P,T);const v=P.filter(q=>q[1]!=null).map(q=>q[1]).sort((x,y)=>x-y);if(!v.length)end=t0+.6}
     else for(const i of g.i)tone(midi(notes[i]),T(notes[i].b),Math.max(.2,(T(notes[i].b+notes[i].len)-T(notes[i].b))*.98),.8,.16);
     F.t=setTimeout(next,(end-ctx.currentTime+.15)*1000);
   };next();
 }
-function stopFix(){if(!fixing)return;const stay=fixing.stay;clearTimeout(fixing.t);fixing=null;$('rows').querySelector('.on')?.classList.remove('on');out.gain.setTargetAtTime(0,ctx.currentTime,.05);const o=out;setTimeout(()=>o.disconnect(),400);lock(false);$('you').textContent='–';$('msg').textContent='Dilaw na bituin = boses mo. Itapat sa nota.';if(stay){$('sheet').querySelectorAll('.now').forEach(e=>e.classList.remove('now'));$('halo')?.remove()}else reopen()}
+function stopFix(quiet){if(!fixing)return;const stay=fixing.stay;clearTimeout(fixing.t);fixing=null;$('rows').querySelector('.on')?.classList.remove('on');$('nMsg').hidden=true;hk='';
+  out.gain.setTargetAtTime(0,ctx.currentTime,.05);const o=out;setTimeout(()=>o.disconnect(),400);$('you').textContent='';if(stay)return;lock(false);if(quiet!==true){reopen();go('nota',1)}}
 
-// Saved tries of this song
-async function loadTakes(){const id=song.id;const l=await takes.all(id);if(song.id!==id)return;saved=l;$('mine').textContent=`Mga take ko (${saved.length})`;$('mine').hidden=!!run||!!fixing||!saved.length}
-const when=t=>new Date(t).toLocaleString('fil-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-function listTakes(){$('takeList').innerHTML=saved.map(t=>`<li><button data-id="${esc(t.id)}"${take&&t.id===take.id?' aria-current="true"':''}>${t.pc}%${t.mode=='demo'?' (Demo)':''}<small>${esc(when(t.at))}, ${esc(t.bpm)} bpm${song.lines[t.part]?`, linya ${+t.part+1}`:''}</small></button><button class="rm" data-rm="${esc(t.id)}" aria-label="Burahin ang take na ${t.pc}%">Burahin</button></li>`).join('')||'<li>Wala pang naka-save.</li>'}
-function openTake(t){
-  if(song.vr&&t.voice&&t.voice!==song.voice){song.rec.voice=t.voice;try{use(build(song.rec))}catch(e){return}}
-  take=t;$('review').hidden=true;$('key').value=t.key;$('bpm').value=t.bpm;$('part').value=t.part;save();reopen();
-}
-function pick(k){take=null;$('part').value=k;res=[];pts=[];save();draw();const{s}=view.xy(song.lines[k]?.from||0);$('paper').scrollTo({top:Math.max(0,s.y-20)})}
-
-// ---- Wiring ----
+// ---- Settings ----
 const ids=['bpm','key','part','tol','guide','piano','loop','intro'];
 const get=i=>$(i).type=='checkbox'?$(i).checked:$(i).value,set=(i,v)=>{if(v==null)return;if($(i).type=='checkbox')$(i).checked=v;else $(i).value=v};
 function save(){
-  $('bv').textContent=$('bpm').value+' bpm';
+  const pc=Math.round($('bpm').value/song.base*100)+'%',k=$('key').selectedOptions[0]?.text||'',i=$('intro').selectedOptions[0]?.text||'',l=+$('part').value;
+  $('oBpm').textContent=pc;$('oKey').textContent=k;$('oIntro').textContent=i;$('setSum').textContent=`${pc} · ${k}`;$('sing').textContent=l<0?'Kumanta':`Kantahin ang linya ${l+1}`;
+  for(const b of document.querySelectorAll('[data-s]'))b.disabled=stepTo(b.dataset.s,+b.dataset.d)==null;
   try{const v=JSON.parse(localStorage.kanta||'[]');localStorage.kanta=JSON.stringify(ids.map((i,j)=>song.vr&&j<3?v[j]??null:get(i)))}catch(e){}
-  if(song.vr){song.rec.bpm=$('bpm').value;song.rec.key=$('key').value;clearTimeout(save.t);const r=song.rec;save.t=setTimeout(()=>shelf.put(r),400)}
+  if(song.vr){song.rec.bpm=$('bpm').value;song.rec.key=$('key').value;clearTimeout(save.t);const r=song.rec;save.t=setTimeout(()=>{if(!gone.has(r.id))shelf.put(r)},400)}
 }
-// Songs the user uploaded stay in this browser
-const mem=new Map(),dbase=new Promise(ok=>{try{const q=indexedDB.open('singsong',2);q.onupgradeneeded=()=>{for(const n of['songs','takes'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:'id'})};q.onblocked=()=>ok(null);q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();ok(q.result)};q.onerror=()=>ok(null)}catch(e){ok(null)}});
-const ask=async(mode,f,st='songs')=>{const d=await dbase;if(!d)return null;return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=f(t.objectStore(st));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
-const shelf={put:async r=>{mem.set(r.id,r);try{await ask('readwrite',s=>s.put(r));return true}catch(e){return false}},all:async()=>{const l=await ask('readonly',s=>s.getAll()).catch(()=>null);return(l||[...mem.values()]).sort((a,b)=>b.added-a.added)},del:async i=>{mem.delete(i);await ask('readwrite',s=>s.delete(i)).catch(()=>{})}};
+function stepTo(i,d){ // the next value of a setting, or null at the end
+  const e=$(i);
+  if(i=='bpm'){const v=Math.max(+e.min,Math.min(+e.max,Math.round((Math.round(e.value/song.base*20)+d)*song.base/20)));return v===+e.value?null:v}
+  const o=e.options[e.selectedIndex+(i=='key'&&song.vr?-d:d)];return o?o.value:null; // uploaded songs list their keys from high to low
+}
 
-const memT=[],takes={put:async t=>{memT.push(t);await ask('readwrite',s=>s.put(t),'takes')},all:async id=>{const l=await ask('readonly',s=>s.getAll(),'takes').catch(()=>null);return(l||memT).filter(t=>t.song===id).sort((a,b)=>b.at-a.at)},del:async i=>{const k=memT.findIndex(t=>t.id===i);if(k>=0)memT.splice(k,1);await ask('readwrite',s=>s.delete(i),'takes').catch(()=>{})}};
+// ---- Songs and tries kept in this browser ----
+const mem=new Map(),gone=new Set(),dbase=new Promise(ok=>{try{const q=indexedDB.open('singsong',2);q.onupgradeneeded=()=>{for(const n of['songs','takes'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:'id'})};q.onblocked=()=>ok(null);q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();ok(q.result)};q.onerror=()=>ok(null)}catch(e){ok(null)}});
+const ask=async(mode,f,st='songs')=>{const d=await dbase;if(!d)return null;return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=f(t.objectStore(st));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const shelf={put:async r=>{mem.set(r.id,r);try{await ask('readwrite',s=>s.put(r));return true}catch(e){return false}},all:async()=>{const l=await ask('readonly',s=>s.getAll()).catch(()=>null);return(l||[...mem.values()]).sort((a,b)=>b.added-a.added)},del:async i=>{gone.add(i);mem.delete(i);await ask('readwrite',s=>s.delete(i)).catch(()=>{})}};
+const memT=[],takes={put:async t=>{memT.push(t);await ask('readwrite',s=>s.put(t),'takes')},every:async()=>{const l=await ask('readonly',s=>s.getAll(),'takes').catch(()=>null);return(l||memT).slice().sort((a,b)=>b.at-a.at)},all:async id=>(await takes.every()).filter(t=>t.song===id),del:async i=>{const k=memT.findIndex(t=>t.id===i);if(k>=0)memT.splice(k,1);await ask('readwrite',s=>s.delete(i),'takes').catch(()=>{})}};
 
 const twKeys=$('key').innerHTML;
 function use(s){ // put a song on the stand
-  song=s;notes=s.notes;res=[];pts=[];cache={};$('res').hidden=true;$('review').hidden=true;
-  const b=$('bpm');b.min=s.vr?Math.max(20,Math.round(s.base*.4)):40;b.max=Math.max(+b.min+20,Math.round(s.base*1.5));b.step=s.vr?1:5;b.value=s.base;
+  song=s;notes=s.notes;res=[];pts=[];cache={};view=null;$('review').hidden=true;$('msg').textContent='';
+  const b=$('bpm');b.min=s.vr?Math.max(20,Math.round(s.base*.4)):40;b.max=Math.max(+b.min+20,Math.round(s.base*1.5));b.step=1;b.value=s.base;
   $('key').innerHTML=s.vr?[...Array(13)].map((_,i)=>{const v=6-i;return`<option value="${v}"${v?'':' selected'}>${v?(v>0?'+':'−')+Math.abs(v):'Orihinal'}</option>`}).join(''):twKeys;
   $('part').innerHTML='<option value="-1">Buong kanta</option>'+s.lines.map((l,i)=>`<option value="${i}">${i+1}. ${esc(l.name)}</option>`).join('');
-  $('songName').textContent=s.title;$('sheet').setAttribute('aria-label','Music sheet ng '+s.title);$('lineBtn').hidden=!s.vr;
+  $('songName').textContent=s.title;$('sheet').setAttribute('aria-label','Music sheet ng '+s.title);$('lineBtn').hidden=$('delSong').hidden=!s.vr;$('delSong').textContent='Burahin ang kanta';delete $('delSong').dataset.sure;
   if(s.vr){set('bpm',s.rec.bpm);set('key',s.rec.key)}
   else try{const v=JSON.parse(localStorage.kanta);ids.forEach((i,j)=>set(i,v[j]))}catch(e){}
   try{localStorage.lastSong=s.id}catch(e){}
-  take=null;saved=[];$('mine').hidden=true;save();draw();$('paper').scrollTop=0;loadTakes();
+  take=null;save();draw();$('paper').scrollTop=0;refresh();
 }
 function build(rec){ // stored file -> song
   const p=Score.parse(rec.xml),key=p.voices.some(v=>v.key===rec.voice)?rec.voice:p.best,L=p.line(key),v=p.voices.find(v=>v.key===key);
@@ -508,66 +523,149 @@ function build(rec){ // stored file -> song
 }
 function review(first){
   const s=song,ms=notes.map(n=>midi(n)),lo=Math.min(...ms),hi=Math.max(...ms);
-  $('rvTitle').textContent=first?'Nabasa ang sheet. Tama ba?':'Detalye ng sheet';
-  $('rvSum').textContent=`${new Set(s.measures.map(m=>m.src)).size} measure, ${notes.length} nota ang kakantahin mo. Abot ng boses: ${nm(lo)} hanggang ${nm(hi)}. Bilis: ${s.base} bpm.`;
+  $('rvTitle').textContent=first?'Tama ba ang nabasa?':'Linyang kakantahin';
+  $('rvSum').textContent=`${notes.length} nota, mula ${nm(lo)} hanggang ${nm(hi)}.`;
   $('vsel').innerHTML=s.voices.map(v=>`<option value="${esc(v.key)}"${v.key===s.voice?' selected':''}>${esc(v.label)}: ${v.sung} nota</option>`).join('');
   $('rvWarn').innerHTML=s.warnings.map(w=>`<li>${esc(w)}</li>`).join('');$('rvWarn').hidden=!s.warnings.length;
   $('rvInfo').innerHTML=s.info.map(w=>`<li>${esc(w)}</li>`).join('');
-  $('review').hidden=false;$('res').hidden=true;$('paper').scrollTo({top:0});
+  $('review').hidden=false;$('paper').scrollTo({top:0});
 }
-const busy=t=>{$('songMsg').textContent=t||'';$('songBox').inert=!!t};
+const busy=t=>{for(const i of['songMsg','msg']){$(i).textContent=t||'';$(i).classList.toggle('ok',!!t)}$('pages').inert=!!t};
 const oops=e=>e.user?e.message:e.message=='net'?'Hindi ma-load ang tagaguhit. Tingnan ang internet, saka subukan ulit.':'Hindi mabasa ang sheet na ito. Subukan i-export ulit bilang MusicXML.';
-async function openRec(rec,first){
+let opening=null;
+const openRec=(rec,first,quiet)=>opening=(async()=>{ // resolves to true when the song is on the stand
   busy('Binabasa ang sheet…');const prev=song;
-  try{await new Promise(r=>setTimeout(r,30));const s=build(rec);busy('Iginuguhit…');await loadVerovio();use(s);busy();$('songs').close();if(first||s.warnings.length)review(first);return true}
-  catch(e){console.warn(e);if(song!==prev)use(prev);busy();$('songMsg').textContent=oops(e);if(!$('songs').open)$('songs').showModal();return false}
-}
+  try{await new Promise(r=>setTimeout(r,30));const s=build(rec);await loadVerovio();use(s);busy();if(first){go('awit');review(first)}return true}
+  catch(e){console.warn(e);if(song!==prev)use(prev);busy();if(quiet)return false;$(page==='awit'?'msg':'songMsg').textContent=oops(e);if(page!=='awit')go('dagdag',1,1);return false}
+})();
 async function upload(file){
-  if(!file||run||fixing)return;if(!$('songs').open){await listSongs();$('songs').showModal()}
+  if(!file||run||fixing)return;go('dagdag');
   busy('Binabasa ang sheet…');
   try{
     const xml=await Score.open(file),p=Score.parse(xml),rec={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:(p.title||file.name.replace(/\.[^.]+$/,'')).slice(0,80),xml,voice:p.best,added:Date.now()};
-    if(await openRec(rec,true)){if(!await shelf.put(rec))$('msg').textContent='Bukas ang kanta, pero hindi na-save sa browser na ito.'}
+    if(await openRec(rec,true)){if(!await shelf.put(rec))$('msg').textContent='Bukas ang kanta, pero hindi na-save sa browser na ito.';refresh()}
   }catch(e){console.warn(e);busy();$('songMsg').textContent=oops(e)}
 }
-let shelfList=[];
-async function listSongs(){
-  shelfList=await shelf.all();
-  $('songList').innerHTML=[{id:'twinkle',title:twinkle.title,sub:'Subukan muna'},...shelfList].map(r=>`<li><button data-id="${esc(r.id)}"${r.id===song.id?' aria-current="true"':''}>${esc(r.title)}<small>${r.sub||'Upload mo'}</small></button>${r.sub?'':`<button class="rm" data-rm="${esc(r.id)}" aria-label="Burahin ang ${esc(r.title)}">Burahin</button>`}</li>`).join('');
+async function openSong(id){
+  if(id===song.id)return true;if(id==='twinkle'){use(twinkle);return true}
+  const r=lib.find(r=>r.id===id)?.rec;return r?openRec(r):false;
 }
-$('songBtn').onclick=async()=>{busy();await listSongs();$('songs').showModal()};
-$('songX').onclick=()=>$('songs').close();
-$('songs').addEventListener('click',e=>{if(e.target===$('songs'))$('songs').close()});
-$('songList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.rm){if(b.dataset.sure){await shelf.del(b.dataset.rm);for(const t of await takes.all(b.dataset.rm))await takes.del(t.id);if(song.id===b.dataset.rm)use(twinkle);await listSongs()}else{b.dataset.sure=1;b.textContent='Sigurado?'}return}
-  if(b.dataset.id==='twinkle'){use(twinkle);$('songs').close()}else openRec(shelfList.find(r=>r.id===b.dataset.id))};
+async function openTake(t){
+  if(!await openSong(t.song))return;
+  if(song.vr&&t.voice&&t.voice!==song.voice){song.rec.voice=t.voice;try{use(build(song.rec))}catch(e){return}}
+  take=t;$('key').value=t.key;$('bpm').value=t.bpm;$('part').value=t.part;save();reopen();go('resulta');
+}
+function pick(k){go('awit');take=null;$('part').value=k;res=[];pts=[];save();draw();if(view){const{s}=view.xy(song.lines[k]?.from||0);$('paper').scrollTo({top:Math.max(0,s.y-20)})}}
+
+// ---- Pages ----
+const PAGES=['login','home','kanta','dagdag','awit','resulta','nota','progreso','account','tungkol'];
+let page='',lib=[],all=[],user=null,filter='all',sort='last',prSong=null;
+try{sort=localStorage.sort||sort}catch(e){}
+function go(p,swap,keep){ // show a page now; the address follows, so Back works
+  if(!PAGES.includes(p))p='home';if((p==='resulta'||p==='nota')&&!take)p='awit';if(p==='account'&&!user)p='login';
+  if(p!==page){
+    if(run&&p!=='awit'){run.page='gone';end(false)}if(fixing&&p!=='awit')stopFix(true);
+    page=p;document.body.dataset.p=p;for(const q of PAGES)$('p-'+q).hidden=q!==p;
+    for(const a of $('tabs').querySelectorAll('a')){const on=a.hash==='#'+p||a.hash==='#kanta'&&['dagdag','awit','resulta','nota'].includes(p);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+    $('p-'+p).scrollTop=0;if(!keep){$('songMsg').textContent='';}
+    if(p==='awit')draw();if(p==='progreso')prSong=null;if(['home','kanta','progreso'].includes(p))refresh();
+  }
+  if(location.hash!=='#'+p)history[swap?'replaceState':'pushState'](null,'','#'+p);
+}
+const fromHash=()=>go(location.hash.slice(1)||'home',1);
+addEventListener('popstate',fromHash);
+
+// Songs with how they have been going. Demo tries do not count.
+async function refresh(){
+  const[L,T]=[await shelf.all(),await takes.every()];all=T;
+  lib=[{id:'twinkle',title:twinkle.title,added:0},...L.filter(r=>!gone.has(r.id)).map(r=>({id:r.id,title:r.title,added:r.added||0,rec:r}))].map(s=>{const t=T.filter(t=>t.song===s.id&&t.mode!=='demo'),f=t.filter(t=>+t.part<0);
+    return{...s,n:t.length,last:t[0]?.at||0,best:f.length?Math.max(...f.map(t=>t.pc)):null}});
+  if(page==='kanta')showSongs();if(page==='home')showHome();if(page==='progreso')showProgress();
+  const s=lib.find(s=>s.id===song.id);$('stBest').textContent=s&&s.best!=null?s.best+'%':'–';$('stN').textContent=s&&s.n?s.n+(s.n>1?' beses':' beses'):'Hindi pa';
+}
+const DAY=864e5,ago=t=>{if(!t)return'Bago';const d=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/DAY);return d<1?'Ngayon':d<2?'Kahapon':d<7?['Linggo','Lunes','Martes','Miyerkules','Huwebes','Biyernes','Sabado'][new Date(t).getDay()]:new Date(t).toLocaleDateString('fil-PH',{month:'short',day:'numeric'})};
+const songRow=s=>`<li><button class="r" data-id="${esc(s.id)}"><span class="grow"><b>${esc(s.title)}</b><small>${ago(s.last)}</small></span><strong>${s.best==null?'<span aria-label="Wala pang score">–</span>':s.best+'%'}</strong></button></li>`;
+const az=(a,b)=>a.title.localeCompare(b.title,'fil'),SORTS={last:['Huling kinanta',(a,b)=>b.last-a.last||b.added-a.added],name:['Pangalan A–Z',az],low:['Pinakamababang score',(a,b)=>(a.best??999)-(b.best??999)||az(a,b)],high:['Pinakamataas na score',(a,b)=>(b.best??-1)-(a.best??-1)||az(a,b)],added:['Bagong dagdag',(a,b)=>b.added-a.added]};
+function showSongs(){
+  const q=$('find').value.trim().toLowerCase();if(!SORTS[sort])sort='last';$('sortBtn').querySelector('span').textContent=SORTS[sort][0];
+  for(const b of document.querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===filter);
+  $('songList').innerHTML=lib.filter(s=>s.title.toLowerCase().includes(q)&&(filter==='all'||!s.n)).sort(SORTS[sort][1]).map(songRow).join('')||`<li class="empty">${q?'Walang nahanap.':'Nakanta mo na lahat.'}</li>`;
+}
+function showHome(){
+  $('hi').textContent=user?'Hi, '+user.name.split(' ')[0]:'SingSong';
+  const me=lib.find(s=>s.id===song.id)||lib[0];$('contK').textContent=me.n?'Ituloy':'Subukan';$('contT').textContent=song.title;$('contM').innerHTML='';mini($('contM'),song);
+  const t=all.find(t=>t.song===song.id&&t.mode!=='demo'),f=t&&worst(t);$('up').hidden=!f||f.w<0;if(f&&f.w>=0){$('homeTip').children[1].textContent=f.t;$('homeTip').querySelector('use').setAttribute('href','#i-'+f.k);$('homeTip').dataset.k=f.w}
+  $('upT').textContent=song.title;$('upC').innerHTML=bars8(song.id);
+  const others=lib.filter(s=>s.id!==song.id),done=others.filter(s=>s.n).sort(SORTS.last[1]).slice(0,3),L=done.length?done:others.sort(SORTS.added[1]).slice(0,3);
+  $('recH').textContent=done.length?'Kamakailan':'Mga kanta';$('recent').innerHTML=L.map(songRow).join('')||`<li><button class="r" data-go="dagdag"><span class="grow"><b>Magdagdag ng kanta</b></span>${ico('plus')}</button></li>`;
+}
+const bars8=id=>all.filter(t=>t.song===id&&+t.part<0&&t.mode!=='demo').slice(0,8).reverse().map(t=>`<button data-id="${esc(t.id)}" aria-label="${t.pc}%, ${ago(t.at)}">${t.pc}%<i style="height:${t.pc*.85}%"></i></button>`).join('');
+function showProgress(){
+  const L=lib.filter(s=>all.some(t=>t.song===s.id)).sort(SORTS.last[1]);if(!L.some(s=>s.id===prSong))prSong=(L.find(s=>s.id===song.id)||L[0])?.id;
+  $('prSong').hidden=!L.length;$('prSong').innerHTML=L.map(s=>`<option value="${esc(s.id)}"${s.id===prSong?' selected':''}>${esc(s.title)}</option>`).join('');
+  const T=all.filter(t=>t.song===prSong),h=bars8(prSong);
+  $('chart').hidden=!h;$('chart').innerHTML=h;
+  $('takeH').hidden=!T.length;$('takeList').innerHTML=T.map(t=>`<li><button class="r" data-id="${esc(t.id)}"><span class="grow"><b>${ago(t.at)}, ${esc(new Date(t.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}</b><small>${t.mode=='demo'?'Demo, ':''}${+t.part<0?'':`Linya ${+t.part+1}, `}${t.hit} sa ${t.n}</small></span><strong>${t.pc}%</strong></button><button class="x" data-rm="${esc(t.id)}" aria-label="Burahin ang take na ${t.pc}%">${ico('x')}</button></li>`).join('')||'<li class="empty">Kumanta muna. Dito lalabas ang score mo.</li>';
+}
+// The first line of a song as a small drawing for the cards
+function mini(el,s,from=0){
+  const l=s.lines[0],N=s.notes.filter(n=>n.b<l.to-1e-6).slice(0,8),sh=s.vr?0:key().s,fl=s.vr?((((s.fifths+7*shift())%12)+18)%12-6):0;
+  const ds=N.map(n=>{const t=nm(n.midi+(s.vr?shift():sh)),o=+t.match(/-?\d+$/)[0];return'CDEFGAB'.indexOf(t[0])+(o+1)*7-7});
+  let up=0;const avg=ds.reduce((a,b)=>a+b,0)/ds.length;while(avg+up<28)up+=7;while(avg+up>39)up-=7;
+  const k=s.vr?Math.abs(fl):(key().sh||key().fl||0),sharp=s.vr?fl>0:!!key().sh,pos=sharp?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31],x0=34+k*8,w=300,a=N[0].b,z=N[N.length-1].b+N[N.length-1].len,T=34;
+  let o='';for(let i=0;i<5;i++)o+=`<path d="M0 ${T+i*S}H${w}" stroke="var(--ln)"/>`;o+=gl('g',4,T+3*S);for(let j=0;j<k;j++)o+=gl(sharp?'sharp':'flat',28+j*8,T+(38-pos[j])*H);
+  N.forEach((n,i)=>{const d=ds[i]+up,x=x0+4+(w-x0-20)*(.6*i/N.length+.4*(n.b-a)/(z-a)),y=T+(38-d)*H;for(let l=28;l>=d;l-=2)o+=`<path d="M${x-4} ${T+(38-l)*H}h19" stroke="var(--ln)"/>`;for(let l=40;l<=d;l+=2)o+=`<path d="M${x-4} ${T+(38-l)*H}h19" stroke="var(--ln)"/>`;
+    o+=gl(n.len>=3.9?'whole':n.len>=1.9?'half':'black',x,y)+(n.len>=3.9?'':d<34?`<path d="M${x+10} ${y}v-30" stroke="currentColor" stroke-width="1.5"/>`:`<path d="M${x+.7} ${y}v30" stroke="currentColor" stroke-width="1.5"/>`)});
+  el.setAttribute('viewBox','0 8 300 88');el.innerHTML=`<g fill="currentColor">${o}</g>`;
+}
+
+// ---- Wiring ----
+const tap=(id,sel,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest(sel);if(b)f(b)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.hash.slice(1))}});
+for(const d of['sorts','sets'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
+const openRow=async b=>{if(b.dataset.go)return go(b.dataset.go);if(await openSong(b.dataset.id))go('awit')};
+tap('songList','button',openRow);tap('recent','button',openRow);
+$('find').oninput=showSongs;
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;showSongs()});
+$('sortBtn').onclick=()=>{const b=$('sorts').firstElementChild;b.querySelectorAll('button').forEach(x=>x.remove());b.insertAdjacentHTML('beforeend',Object.keys(SORTS).map(k=>`<button class="opt" role="radio" aria-checked="${k===sort}" data-k="${k}">${SORTS[k][0]}${ico('hit')}</button>`).join(''));$('sorts').showModal();b.querySelector('[aria-checked=true]').focus()};
+tap('sorts','[data-k]',b=>{sort=b.dataset.k;try{localStorage.sort=sort}catch(e){}$('sorts').close();showSongs()});
+$('contGo').onclick=async()=>{await opening;if($('part').value!=='-1'){$('part').value='-1';save()}start('sing')};
+$('homeTip').onclick=()=>pick($('homeTip').dataset.k);
 $('upBtn').onclick=()=>$('upFile').click();
 $('upFile').onchange=e=>{const f=e.target.files[0];e.target.value='';upload(f)};
 addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});
 addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();upload(e.dataTransfer.files[0])}});
-$('lineBtn').onclick=()=>review(false);
+$('setBtn').onclick=()=>{$('more').open=false;$('sets').showModal()};$('setOk').onclick=()=>$('sets').close();
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const v=stepTo(b.dataset.s,+b.dataset.d);if(v==null)return;$(b.dataset.s).value=v;$(b.dataset.s).dispatchEvent(new Event('input'))});
+$('lineBtn').onclick=()=>{$('sets').close();review(false)};
+$('delSong').onclick=async()=>{const b=$('delSong');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sigurado? Pindutin ulit para burahin';return}
+  const id=song.id;$('sets').close();clearTimeout(save.t);await shelf.del(id);for(const t of await takes.all(id))await takes.del(t.id);use(twinkle);go('kanta',1)};
 $('rvOk').onclick=()=>{$('review').hidden=true};
-$('rvPlay').onclick=()=>{$('review').hidden=true;start('listen')};
 $('vsel').onchange=()=>{const rec=song.rec,v=$('vsel').value,old=rec.voice;rec.voice=v;try{const s=build(rec);use(s);shelf.put(rec);review(false)}catch(e){rec.voice=old;$('vsel').value=song.voice}};
-ids.forEach(i=>$(i).addEventListener('input',()=>{save();if(i=='key'||i=='part'){res=[];pts=[];$('res').hidden=true;draw()}}));
-for(const m of['sing','listen','demo'])$(m).onclick=()=>start(m);
+ids.forEach(i=>$(i).addEventListener('input',()=>{save();if(i=='key'||i=='part'){take=null;res=[];pts=[];draw()}}));
+$('sing').onclick=()=>start('sing');$('listen').onclick=()=>start('listen');$('demo').onclick=()=>{$('sets').close();start('demo')};
 $('stop').onclick=()=>fixing?stopFix():end(false);
-$('hear').onclick=hear;$('errs').onclick=()=>onlyErrors();$('badOnly').onchange=showNotes;
-$('rows').onclick=e=>{const t=e.target.closest('tr[data-i]');if(!t||run||fixing)return;t.classList.add('on');onlyErrors(+t.dataset.i)};
-$('keep').onclick=async()=>{if(!take)return;$('keep').disabled=true;try{await takes.put(take);await loadTakes();$('keep').textContent='Naka-save na'}catch(e){$('keep').disabled=false;$('keep').textContent='Hindi na-save. Subukan ulit'}};
-$('mine').onclick=()=>{listTakes();$('takes').showModal()};$('takeX').onclick=()=>$('takes').close();$('takes').addEventListener('click',e=>{if(e.target===$('takes'))$('takes').close()});
-$('takeList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rm){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sigurado?';return}await takes.del(b.dataset.rm);await loadTakes();listTakes();if(!saved.length)$('takes').close();return}const t=saved.find(t=>t.id===b.dataset.id);if(t){$('takes').close();openTake(t)}};
-$('close').onclick=()=>$('res').hidden=true;
-$('again').onclick=()=>{if(slow)$('bpm').value=Math.max(+$('bpm').min,Math.round($('bpm').value*.75));pick(weak);start($('again').dataset.mode)};
-$('bars').onclick=e=>{const b=e.target.closest('button');if(b){pick(b.dataset.k);$('res').hidden=true}};
-$('sheet').addEventListener('click',e=>{if(run||fixing)return;const r=$('sheet').getBoundingClientRect(),y=e.clientY-r.top,x=e.clientX-r.left;let k=-1;
+$('hear').onclick=hear;$('errs').onclick=()=>{if(fixing)stopFix();onlyErrors()};
+$('fBad').onclick=()=>{onlyBad=true;showNotes()};$('fAll').onclick=()=>{onlyBad=false;showNotes()};
+tap('rows','tr[data-i]',t=>{if(run)return;if(fixing)stopFix();t.classList.add('on');$('nMsg').hidden=false;onlyErrors(+t.dataset.i)});
+$('again').onclick=()=>{const m=$('again').dataset.mode;if(take.hit===take.n)return start(m);if(slow)$('bpm').value=Math.max(+$('bpm').min,Math.round($('bpm').value*.75));pick(weak);start(m)};
+tap('bars','button',b=>pick(b.dataset.k));
+$('prSong').onchange=()=>{prSong=$('prSong').value;showProgress()};
+for(const i of['chart','upC'])tap(i,'button',b=>openTake(all.find(t=>t.id===b.dataset.id)));
+$('takeList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rm){if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent='Burahin?';return}await takes.del(b.dataset.rm);return refresh()}openTake(all.find(t=>t.id===b.dataset.id))};
+$('sheet').addEventListener('click',e=>{if(run||fixing||!view)return;const r=$('sheet').getBoundingClientRect(),y=e.clientY-r.top,x=e.clientX-r.left;let k=-1;
   if(song.vr){const s=view.used.find(s=>y>=s.y&&y<s.y+s.h);if(!s)return;const p=s.pts.filter(p=>p.x<=x+8).pop()||s.pts[0];k=song.lines.findIndex(l=>Math.min(p.b,s.to-1e-3)<l.to-1e-6)}
   else{const s=sys.find(s=>y>=s.y&&y<s.y+SH);if(!s)return;k=Math.floor((s.from+4*Math.max(0,Math.min(s.n-1,Math.floor((x-s.x0)/s.mw))))/8)}
-  $('part').value=$('part').value==k?-1:k;res=[];pts=[];$('res').hidden=true;save();draw()});
-addEventListener('keydown',e=>{if(e.code=='Space'&&!document.querySelector('dialog[open]')&&!/BUTTON|SELECT|INPUT|SUMMARY/.test(e.target.tagName)){e.preventDefault();fixing?stopFix():run?end(false):start('listen')}});
-$('opt').open=innerWidth>=700;
+  $('part').value=$('part').value==k?-1:k;take=null;res=[];pts=[];save();draw()});
+addEventListener('keydown',e=>{if(e.code=='Space'&&page==='awit'&&!document.querySelector('dialog[open]')&&!/BUTTON|SELECT|INPUT|SUMMARY|^A$/.test(e.target.tagName)){e.preventDefault();fixing?stopFix():run?end(false):start('listen')}});
+$('skip').onclick=()=>{try{localStorage.seen=1}catch(e){}go('home',1)};$('abBack').onclick=()=>go(user?'account':'home',1);
+addEventListener('singsong-user',e=>{user=e.detail;if(user)try{localStorage.seen=1}catch(e){}if(user&&page==='login')go('home',1);else if(!user&&page==='account')go('home',1);if(page==='home')showHome()});
+$('acOpen').onclick=()=>go(user?'account':'login');
 const ro=new ResizeObserver(()=>{if(Math.min($('paper').clientWidth,1240)!=W)draw()});ro.observe($('paper'));
-let want;try{want=localStorage.lastSong}catch(e){}
+mini($('loginMini'),twinkle);
+let want,seen;try{want=localStorage.lastSong;seen=localStorage.seen||want||localStorage.kanta}catch(e){}
 use(twinkle);
-if(want&&want!=='twinkle')shelf.all().then(l=>{const r=l.find(r=>r.id===want);if(r)openRec(r).then(()=>{$('review').hidden=true})});
+const first=location.hash.slice(1)||(seen?'home':'login');
+if(want&&want!=='twinkle')shelf.all().then(async l=>{const r=l.find(r=>r.id===want);if(r&&await openRec(r,false,true)&&page==='home')showHome()});
+go(first,1);
 }

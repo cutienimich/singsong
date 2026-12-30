@@ -30,58 +30,57 @@ async function boot() {
   if (window.SINGSONG_AUTH_EMULATOR && location.hostname === '127.0.0.1') A.connectAuthEmulator(auth, window.SINGSONG_AUTH_EMULATOR, { disableWarnings: true });
 
   let creating = false;
-  const say = (t, ok) => { $('acMsg').textContent = t; $('acMsg').className = ok ? 'ok' : ''; };
+  const say = (t, ok) => { for (const i of ['acMsg', 'acMsg2']) { $(i).textContent = t; $(i).className = ok ? 'msg ok' : 'msg'; } };
   const run = async (f, done) => {
-    say(''); $('acBox').inert = true;
+    say(''); $('p-login').inert = $('p-account').inert = true;
     try { await f(); if (done) say(done, true); return true; }
     catch (e) { if (!QUIET.includes(e.code)) say(ERR[e.code] || 'May mali. Subukan ulit.'); return false; }
-    finally { $('acBox').inert = false; }
+    finally { $('p-login').inert = $('p-account').inert = false; }
   };
   const mode = c => {
     creating = c; say('');
-    $('acTitle').textContent = c ? 'Gumawa ng account' : 'Mag-login';
     $('acName').parentElement.hidden = !c; $('acName').required = c;
-    $('acGo').textContent = c ? 'Gumawa ng account' : 'Mag-login';
-    $('acSwap').textContent = c ? 'May account na? Mag-login' : 'Wala pang account? Gumawa';
+    $('acGo').textContent = c ? 'Gumawa ng account' : 'Pumasok';
+    $('acSwap').textContent = c ? 'May account na ako' : 'Gumawa ng account';
     $('acForgot').hidden = c;
     $('acPass').autocomplete = c ? 'new-password' : 'current-password'; $('acPass').minLength = c ? 8 : 1;
   };
   const show = u => {
     const n = u && (u.displayName || u.email.split('@')[0]);
-    $('acOpen').textContent = u ? n : 'Mag-login';
-    $('acOut').hidden = !!u; $('acIn').hidden = !u; $('acSure').hidden = true;
-    if (u) { $('acTitle').textContent = 'Account mo'; $('acWho').textContent = n; $('acMail').textContent = u.email; }
-    else mode(creating);
+    $('acOpen').textContent = u ? n[0].toUpperCase() : 'Mag-login';
+    $('acOpen').setAttribute('aria-label', u ? 'Account ni ' + n : 'Mag-login');
+    $('acSure').hidden = true;
+    if (u) {
+      $('acInit').textContent = n[0].toUpperCase(); $('acWho').textContent = n; $('acMail').textContent = u.email;
+      $('acChange').hidden = !u.providerData.some(p => p.providerId === 'password');
+    } else mode(creating);
     window.singsongUser = u ? { uid: u.uid, name: n } : null;
     dispatchEvent(new CustomEvent('singsong-user', { detail: window.singsongUser }));
   };
 
   A.onAuthStateChanged(auth, u => { show(u); $('acOpen').hidden = false; });
-  $('acOpen').onclick = () => { say(''); $('account').showModal(); };
-  $('acX').onclick = () => $('account').close();
-  $('account').addEventListener('click', e => { if (e.target === $('account')) $('account').close(); });
   $('acSwap').onclick = () => mode(!creating);
-  $('acGoogle').onclick = async () => { if (await run(() => A.signInWithPopup(auth, new A.GoogleAuthProvider()))) if (auth.currentUser) $('account').close(); };
+  $('acGoogle').onclick = () => run(() => A.signInWithPopup(auth, new A.GoogleAuthProvider()));
   $('acForm').onsubmit = async e => {
     e.preventDefault();
     const mail = $('acEmail').value.trim(), pw = $('acPass').value, name = $('acName').value.trim();
-    const ok = await run(async () => {
+    await run(async () => {
       if (!creating) return A.signInWithEmailAndPassword(auth, mail, pw);
       const { user } = await A.createUserWithEmailAndPassword(auth, mail, pw);
       await A.updateProfile(user, { displayName: name }); show(user);
       A.sendEmailVerification(user).catch(() => {});
     });
     $('acPass').value = '';
-    if (ok) $('account').close();
   };
   $('acForgot').onclick = () => {
     const m = $('acEmail').value.trim();
     if (!m) { say('Ilagay muna ang email mo.'); $('acEmail').focus(); return; }
     run(() => A.sendPasswordResetEmail(auth, m), 'Kung may account ang email na iyan, may link na ipinadala. Tingnan din ang spam.');
   };
-  $('acLogout').onclick = async () => { creating = false; if (await run(() => A.signOut(auth))) $('account').close(); };
+  $('acChange').onclick = () => run(() => A.sendPasswordResetEmail(auth, auth.currentUser.email), 'May link na ipinadala sa email mo. Tingnan din ang spam.');
+  $('acLogout').onclick = () => { creating = false; run(() => A.signOut(auth)); };
   $('acDel').onclick = () => { $('acSure').hidden = false; };
   $('acNo').onclick = () => { $('acSure').hidden = true; };
-  $('acYes').onclick = async () => { creating = false; if (await run(() => A.deleteUser(auth.currentUser))) $('account').close(); };
+  $('acYes').onclick = () => { creating = false; run(() => A.deleteUser(auth.currentUser)); };
 }
 boot().catch(e => console.warn('Hindi na-load ang account system', e));

@@ -147,7 +147,7 @@ $('use').onclick=async()=>{
   for(const n of d.querySelectorAll('[data-p]'))n.removeAttribute('data-p');
   try{const out=ser(d);Score.parse(out);const rec={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:$('title').value.trim()||'Kinunan na sheet',xml:out,added:Date.now()};
     await new Promise((y,n)=>{const r=indexedDB.open('singsong',2);r.onupgradeneeded=()=>{for(const n of['songs','takes'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:'id'})};r.onerror=()=>n(r.error);r.onsuccess=()=>{const t=r.result.transaction('songs','readwrite');t.objectStore('songs').put(rec);t.oncomplete=y;t.onerror=()=>n(t.error)}});
-    localStorage.lastSong=rec.id;location.href='../'}
+    localStorage.lastSong=rec.id;location.href='../#awit'}
   catch(e){fail(e.user?e.message:'Hindi ma-save ang kanta sa browser na ito.')}
 };
 }

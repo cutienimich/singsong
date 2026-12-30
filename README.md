@@ -12,7 +12,7 @@ python3 -m http.server 8000
 
 Buksan ang http://localhost:8000. Huwag i-double click ang `index.html`: hindi maglo-load ang piano.
 
-Bago magsimula, tinutugtog ng piano ang huling linya ng kanta (8 bilang) para makuha ang tono at bilis. Puwedeng palitan ng bilang lang.
+Bago magsimula, tinutugtog ng piano ang huling linya ng kanta (16 bilang, o 8) para makuha ang tono at bilis. Puwedeng palitan ng bilang lang.
 
 ## Laman
 

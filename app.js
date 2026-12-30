@@ -238,12 +238,13 @@ async function start(mode){
   if(!await ready){ready=loadPiano();if(!await ready)noPiano=true}
   if(!run)begin(mode);
 }
-// Church-style intro: the piano plays the end of the song (8 counts or a little more, in whole measures),
+// Church-style intro: the piano plays the end of the song (16 counts, or 8; whole measures only, and 12 in 3/4 time so it is still four measures),
 // so everyone has the key and the tempo. A pickup is left room, so the first word still falls on its beat.
-function introOf(c){
-  const M=song.measures;if(!M)return[song.total-8,song.total];
+function introOf(c,want){
+  const M=song.measures;if(!M)return[song.total-want,song.total];
+  if(want==16&&c.n==3)want=12;
   const up=M[0].len<M[0].full-.06?M[0].len:0,z=M[M.length-1],e=song.total-(up&&z.len>z.full-.06?up:0);
-  let i=M.length;while(i>0&&(e-(i<M.length?M[i].b:e)+up)/c.q<7.9)i--;
+  let i=M.length;while(i>0&&(e-(i<M.length?M[i].b:e)+up)/c.q<want-.1)i--;
   return[M[i].b,e];
 }
 function begin(mode){
@@ -258,8 +259,8 @@ function begin(mode){
   if($('piano').checked)for(const h of song.chords)if(inside(h))for(const m of h.midis)run.ev.push({b:h.b,len:h.len,m:m+shift(),v:song.vr?.26:.34});
   for(const e of run.ev){e.t=run.t(e.b);e.d=run.t(e.b+e.len)-e.t}
   let lead=c.n*cs;
-  if($('intro').value=='line'&&!l){ // steady, at the tempo the song starts in
-    const[a,z]=introOf(c),q=cs/c.q,put=(n,m,v)=>{if(n.b>=a-1e-6&&n.b<z-1e-6)run.ev.push({t:(n.b-z)*q,d:(Math.min(z,n.b+n.len)-n.b)*q,m,v})};
+  if($('intro').value!='click'&&!l){ // steady, at the tempo the song starts in
+    const[a,z]=introOf(c,$('intro').value=='line8'?8:16),q=cs/c.q,put=(n,m,v)=>{if(n.b>=a-1e-6&&n.b<z-1e-6)run.ev.push({t:(n.b-z)*q,d:(Math.min(z,n.b+n.len)-n.b)*q,m,v})};
     lead=(z-a)*q;run.intro=true;run.cn=Math.round(lead/cs);
     for(const n of notes)put(n,midi(n),.8);for(const h of song.chords)for(const m of h.midis)put(h,m+shift(),song.vr?.26:.34);
   }

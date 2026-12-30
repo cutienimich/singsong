@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SingSong</title>
+<meta name="claude:search" content="SingSong is a singing practice game on real piano sheet music, with Twinkle Twinkle Little Star as the song. A recorded grand piano plays and the staff slides past in one unbroken line at the song's tempo and notes light up, the microphone tracks the singer's pitch as a yellow star, and each note turns green or red with an arrow saying to go higher or lower. A report at the end lists what to improve. Blue sky look with white sheet paper. Also: karaoke pitch trainer, vocal trainer, sing-along sheet music.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Old+Standard+TT&display=swap">
+<style>
+/* cobalt night sky, white sheet, yellow star = the singer's voice */
+:root{color-scheme:light;--sky:#2338a6;--deep:#17266f;--star:#ffd23f;--ink:#14183a;--ok:#08804a;--bad:#cf2a1b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:#fff;font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit}
+button{min-height:44px;padding:4px 18px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:700;cursor:pointer}
+button.main{background:var(--star);color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;padding:12px 20px}
+h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05}
+#msg{font-size:15px;line-height:1.3}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:#5f74dd}
+header>*:not(.sky){position:relative}
+.hud{flex:1 1 330px;display:grid;grid-template-columns:76px 1fr 76px;gap:12px;align-items:center;text-align:center}
+.hud b{display:block;font-size:30px;line-height:1.1}
+.hud span{font-size:14px}
+.gauge{position:relative;height:30px;border-radius:15px;background:var(--deep)}
+.gauge i{position:absolute;left:38%;width:24%;top:0;bottom:0;background:#0fa765}
+.gauge svg{position:absolute;top:-3px;left:50%;width:36px;height:36px;margin-left:-18px;fill:var(--star);stroke:var(--ink);stroke-width:1.5;transition:left .08s linear}
+.ends{display:flex;justify-content:space-between}
+#say{font-size:17px;font-weight:700}
+#leg{background:#dfe5ff;color:var(--ink);padding:6px 20px;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px}
+#leg b{color:var(--bad)}#leg .g{color:var(--ok)}
+</style>
+<header>
+<svg class="sky" aria-hidden="true"><defs><path id="st" d="M0-10 2.9-3.6 9.8-3 4.6 1.7 6.2 8.5 0 4.9-6.2 8.5-4.6 1.7-9.8-3-2.9-3.6Z"/></defs>
+<svg x="97%" y="16%" overflow="visible"><use href="#st" transform="scale(1.6)"/></svg><svg x="2%" y="96%" overflow="visible"><use href="#st" transform="rotate(20) scale(1.5)"/></svg><svg x="56%" y="6%" overflow="visible"><use href="#st" transform="scale(.6)"/></svg></svg>
+<div><h1>SingSong</h1><b>Twinkle Twinkle Little Star</b><div id="msg" role="status">Dilaw na bituin = boses mo. Itapat sa nota.</div></div>
+<div class="hud">
+<div><span>Kantahin</span><b id="tgt">C4</b></div>
+<div><div class="gauge"><i></i><svg id="ndl" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#st"/></svg></div><div class="ends"><span>kulang</span><span id="say"></span><span>sobra</span></div></div>
+<div><span id="who">Ikaw</span><b id="you">–</b></div>
+</div>
+</header>
+<div id="leg"><span><b class="g">Berde</b> tama</span><span><b>↑</b> taasan ang boses</span><span><b>↓</b> babaan ang boses</span><span><b>×</b> hindi narinig</span></div>
+
+<style>
+#res{background:var(--star);color:var(--ink);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+#res>strong{font-size:48px;line-height:1}
+#res p{margin:0;flex:1 1 220px}
+#bars{display:flex;gap:6px;flex:1 1 280px}
+#bars button{flex:1;padding:0;min-height:56px;border-radius:8px;background:#fff;color:var(--ink);position:relative;overflow:hidden;font-size:14px}
+#bars i{position:absolute;left:0;right:0;bottom:0;background:#9fe0bf}
+#bars span{position:relative}
+#res button.go{background:var(--ink)}
+#fix{flex:1 1 100%;background:#fff;border-radius:12px;padding:14px 18px}
+#fix h2{margin:0 0 6px;font-size:24px;line-height:1.1}
+#todo{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 28px}
+#todo b{display:block;font-size:18px}#todo span{display:block}#todo .do{margin-top:4px;color:#2338a6;font-weight:700}
+</style>
+
+
+<style>
+#paper{flex:1;overflow-y:auto;background:#fff;color:var(--ink);position:relative}
+#sheet{display:block;margin:auto;touch-action:manipulation}
+#clef{display:none}
+.strip{overflow:hidden!important;display:flex;align-items:center}
+.strip #sheet{margin:0;flex:none;will-change:transform}
+.strip #clef{display:block;position:absolute;left:0;top:50%;transform:translateY(-50%);background:#fff;fill:var(--ink)}
+.ln{stroke:#555b7c;stroke-width:1}
+.bar{stroke:var(--ink);stroke-width:1.4}
+#sheet text{font:17px "Old Standard TT",Georgia,serif;text-anchor:middle;fill:var(--ink)}
+.n{color:var(--ink);fill:currentColor}
+.n .stem{stroke:currentColor;stroke-width:1.4}
+.n .halo{fill:none}
+.n.now{color:#2338a6}.n.now .halo{fill:#b9c6ff}
+#sheet .n.now text{fill:#2338a6;font-weight:bold}
+.n.hit{color:var(--ok)}.n.low,.n.high,.n.miss{color:var(--bad)}
+#sheet .n .mark{font:700 19px "Baloo 2",sans-serif;fill:var(--bad)}
+.tr{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+#cur{stroke:#2338a6;stroke-width:2}
+#voice{fill:var(--star);stroke:var(--ink);stroke-width:1.2}
+.sel{fill:#eef1ff}
+#count{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:130px;border-radius:50%;background:var(--sky);color:var(--star);display:grid;place-items:center;font:700 80px/1 "Baloo 2",sans-serif;pointer-events:none}
+</style>
+<main id="paper" tabindex="0" aria-label="Music sheet"><section id="res" hidden aria-label="Resulta">
+<strong id="score"></strong><p id="tip"></p><div id="bars"></div><button class="go" id="again"></button><button class="go" id="close">Isara</button>
+<div id="fix"><h2>Dapat i-improve</h2><ol id="todo"></ol></div>
+</section><svg id="sheet" role="img" aria-label="Piano sheet ng Twinkle Twinkle Little Star, may lyrics"></svg><svg id="clef" aria-hidden="true"></svg><div id="count" hidden></div></main>
+
+<style>
+footer{padding:10px 20px 12px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+details{flex:1 1 420px}
+summary{cursor:pointer;min-height:32px;font-weight:700}
+.set{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+label{font-size:14px}
+label select,label input[type=range]{display:block;height:44px;font-size:16px}
+select{border:0;border-radius:10px;background:#fff;color:var(--ink);padding:0 8px}
+input[type=range]{width:130px;accent-color:var(--star)}
+small a{color:inherit}
+.ck{display:flex;align-items:center;gap:6px;height:44px;font-size:15px}
+.ck input{width:22px;height:22px;accent-color:var(--star)}
+</style>
+<footer>
+<div class="row"><button class="main" id="sing">Kumanta (mic)</button><button id="listen">Pakinggan</button><button id="demo">Demo na boses</button><button class="main" id="stop" hidden>Itigil</button></div>
+<details id="opt"><summary>Mga setting</summary><div class="set">
+<label>Bilis: <span id="bv"></span><input type="range" id="bpm" min="40" max="120" step="5" value="80"></label>
+<label>Key<select id="key"><option>G</option><option>A</option><option value="Bb">B♭</option><option selected>C</option><option>D</option><option>F</option></select></label>
+<label>Bahagi<select id="part"><option value="-1">Buong kanta</option></select></label>
+<label>Higpit<select id="tol"><option value="1">Madali</option><option value=".6" selected>Normal</option><option value=".35">Mahigpit</option></select></label>
+<label class="ck"><input type="checkbox" id="guide" checked>Gabay na tono</label>
+<label class="ck"><input type="checkbox" id="piano" checked>Piano</label>
+<label class="ck"><input type="checkbox" id="loop">Paulit-ulit</label>
+</div><small>Tunog ng piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> ni Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, pinaikli at inayos ang lakas.</small></details>
+</footer>
+
+<script>
+{
+const G={"g": "M1.5 -1.66C1.5 -1.71 1.5 -1.71 1.53 -1.74C1.96 -2.14 2.29 -2.65 2.29 -3.26C2.29 -3.61 2.19 -3.95 2.03 -4.19C1.97 -4.28 1.86 -4.39 1.82 -4.39C1.76 -4.39 1.64 -4.29 1.56 -4.2C1.26 -3.87 1.17 -3.37 1.17 -2.96C1.17 -2.72 1.2 -2.46 1.22 -2.3C1.23 -2.25 1.24 -2.24 1.19 -2.2C0.61 -1.73 0 -1.16 0 -0.35C0 0.35 0.48 1.01 1.46 1.01C1.55 1.01 1.65 1 1.73 0.98C1.78 0.98 1.78 0.97 1.79 1.02C1.84 1.29 1.9 1.64 1.9 1.82C1.9 2.42 1.5 2.49 1.26 2.49C1.05 2.49 0.94 2.42 0.94 2.37C0.94 2.34 0.98 2.33 1.07 2.3C1.2 2.27 1.34 2.16 1.34 1.93C1.34 1.71 1.2 1.52 0.96 1.52C0.69 1.52 0.53 1.73 0.53 1.98C0.53 2.24 0.68 2.63 1.29 2.63C1.56 2.63 2.08 2.51 2.08 1.83C2.08 1.6 2 1.22 1.96 0.98C1.95 0.93 1.96 0.93 2.01 0.91C2.42 0.75 2.68 0.41 2.68 -0.04C2.68 -0.56 2.31 -1.01 1.72 -1.01C1.62 -1.01 1.62 -1.01 1.6 -1.08ZM1.88 -3.77C2.01 -3.77 2.12 -3.66 2.12 -3.44C2.12 -3 1.74 -2.64 1.42 -2.36C1.4 -2.34 1.38 -2.34 1.37 -2.4C1.36 -2.5 1.35 -2.64 1.35 -2.76C1.35 -3.39 1.64 -3.77 1.88 -3.77ZM1.44 -1.05C1.46 -0.97 1.46 -0.98 1.38 -0.95C1.03 -0.83 0.8 -0.52 0.8 -0.18C0.8 0.18 0.99 0.44 1.26 0.53C1.3 0.54 1.34 0.56 1.37 0.56C1.4 0.56 1.42 0.54 1.42 0.51C1.42 0.48 1.39 0.47 1.36 0.46C1.19 0.39 1.07 0.22 1.07 0.03C1.07 -0.2 1.23 -0.37 1.47 -0.44C1.54 -0.45 1.54 -0.45 1.55 -0.4L1.75 0.79C1.76 0.83 1.76 0.83 1.7 0.84C1.63 0.86 1.55 0.86 1.47 0.86C0.77 0.86 0.32 0.48 0.32 -0.08C0.32 -0.32 0.36 -0.63 0.69 -1.01C0.93 -1.28 1.12 -1.42 1.3 -1.58C1.34 -1.61 1.35 -1.6 1.36 -1.56ZM1.72 -0.41C1.71 -0.46 1.72 -0.47 1.76 -0.47C2.09 -0.44 2.36 -0.17 2.36 0.18C2.36 0.44 2.2 0.64 1.98 0.75C1.93 0.78 1.92 0.78 1.92 0.73Z", "f": "M1.01 -1.05C0.31 -1.05 0 -0.54 0 -0.16C0 0.16 0.17 0.44 0.49 0.44C0.74 0.44 0.92 0.26 0.92 0.02C0.92 -0.24 0.73 -0.4 0.53 -0.4C0.42 -0.4 0.38 -0.37 0.33 -0.37C0.28 -0.37 0.27 -0.4 0.27 -0.44C0.27 -0.6 0.51 -0.9 0.92 -0.9C1.34 -0.9 1.52 -0.48 1.52 0.15C1.52 1.26 0.97 1.89 0.04 2.42C0 2.44 -0.02 2.46 -0.02 2.49C-0.02 2.52 -0 2.54 0.03 2.54C0.05 2.54 0.08 2.53 0.1 2.52C1.08 2.04 2.12 1.33 2.12 0.11C2.12 -0.58 1.7 -1.05 1.01 -1.05ZM2.52 -0.72C2.39 -0.72 2.3 -0.62 2.3 -0.5C2.3 -0.38 2.39 -0.28 2.52 -0.28C2.64 -0.28 2.74 -0.38 2.74 -0.5C2.74 -0.62 2.64 -0.72 2.52 -0.72ZM2.52 0.28C2.4 0.28 2.3 0.38 2.3 0.5C2.3 0.62 2.4 0.72 2.52 0.72C2.64 0.72 2.74 0.62 2.74 0.5C2.74 0.38 2.64 0.28 2.52 0.28Z", "sharp": "M0.95 -0.47C0.98 -0.48 1 -0.52 1 -0.54V-0.82C1 -0.84 0.98 -0.86 0.97 -0.86C0.96 -0.86 0.96 -0.86 0.95 -0.85C0.95 -0.85 0.87 -0.82 0.85 -0.82C0.82 -0.82 0.79 -0.84 0.79 -0.87V-1.36C0.79 -1.38 0.77 -1.4 0.74 -1.4C0.7 -1.4 0.67 -1.38 0.67 -1.36V-0.84C0.67 -0.8 0.66 -0.74 0.62 -0.72C0.57 -0.69 0.44 -0.64 0.37 -0.62C0.33 -0.62 0.32 -0.67 0.32 -0.7V-1.18C0.32 -1.2 0.29 -1.22 0.26 -1.22C0.22 -1.22 0.2 -1.2 0.2 -1.18V-0.64C0.2 -0.58 0.18 -0.54 0.15 -0.53C0.13 -0.52 0.05 -0.49 0.05 -0.49C0.02 -0.48 0 -0.45 0 -0.42V-0.14C0 -0.12 0.01 -0.1 0.04 -0.1L0.04 -0.11C0.05 -0.11 0.11 -0.13 0.14 -0.15L0.14 -0.15C0.18 -0.15 0.2 -0.11 0.2 -0.08V0.32C0.2 0.36 0.18 0.4 0.16 0.41C0.13 0.42 0.05 0.45 0.05 0.45C0.02 0.46 0 0.49 0 0.52V0.8C0 0.82 0.01 0.84 0.04 0.84L0.04 0.83C0.05 0.83 0.1 0.81 0.14 0.8C0.14 0.79 0.15 0.79 0.15 0.79C0.18 0.79 0.2 0.84 0.2 0.86V1.35C0.2 1.37 0.22 1.39 0.25 1.39C0.29 1.39 0.32 1.37 0.32 1.35V0.79C0.32 0.74 0.34 0.71 0.36 0.7L0.6 0.6C0.6 0.6 0.61 0.6 0.61 0.6L0.62 0.6C0.65 0.6 0.67 0.65 0.67 0.67V1.17C0.67 1.2 0.7 1.22 0.72 1.22C0.77 1.22 0.79 1.2 0.79 1.17V0.6C0.79 0.57 0.81 0.52 0.84 0.51C0.86 0.5 0.95 0.47 0.95 0.47C0.98 0.46 1 0.42 1 0.4V0.12C1 0.1 0.98 0.08 0.97 0.08C0.96 0.08 0.96 0.08 0.95 0.09L0.84 0.13C0.82 0.13 0.79 0.1 0.79 0.06V-0.32C0.79 -0.34 0.81 -0.42 0.84 -0.43ZM0.67 0.18C0.65 0.26 0.46 0.34 0.37 0.34C0.34 0.34 0.32 0.33 0.32 0.32C0.31 0.3 0.31 0.22 0.31 0.12C0.31 -0 0.31 -0.14 0.32 -0.18C0.33 -0.24 0.51 -0.33 0.61 -0.33C0.64 -0.33 0.66 -0.32 0.67 -0.3C0.68 -0.28 0.69 -0.18 0.69 -0.08C0.69 0.03 0.68 0.14 0.67 0.18Z", "flat": "M0.05 0.68C0.06 0.7 0.07 0.7 0.08 0.7C0.1 0.7 0.11 0.69 0.11 0.69C0.23 0.62 0.32 0.52 0.42 0.45C0.78 0.2 0.9 -0.04 0.9 -0.23C0.9 -0.46 0.73 -0.6 0.54 -0.61C0.48 -0.61 0.38 -0.58 0.32 -0.54C0.3 -0.52 0.26 -0.49 0.24 -0.49C0.23 -0.49 0.22 -0.49 0.22 -0.49C0.19 -0.5 0.17 -0.53 0.17 -0.56C0.18 -0.65 0.2 -1.61 0.2 -1.69C0.2 -1.73 0.16 -1.76 0.12 -1.76C0.07 -1.76 0 -1.72 0 -1.64C0 -1.64 0.02 0.64 0.05 0.68ZM0.19 0.32C0.19 0.32 0.18 0.08 0.18 -0.08C0.18 -0.14 0.18 -0.19 0.18 -0.2C0.21 -0.28 0.37 -0.4 0.46 -0.4C0.58 -0.4 0.63 -0.27 0.63 -0.17C0.63 0.05 0.44 0.26 0.27 0.37C0.26 0.38 0.24 0.38 0.23 0.38C0.2 0.38 0.19 0.34 0.19 0.32Z", "four": "M1.45 0.3V-0.56C1.45 -0.59 1.44 -0.63 1.4 -0.63C1.36 -0.63 1.34 -0.62 1.32 -0.59L0.94 -0.13C0.92 -0.11 0.9 -0.09 0.9 -0.04V0.3H0.36C0.68 0.02 1.32 -0.88 1.34 -0.93L1.34 -0.94C1.34 -0.98 1.31 -1 1.28 -1C1.24 -1 1.08 -1 1.01 -1C0.94 -1 0.76 -1 0.72 -1C0.69 -1 0.63 -0.99 0.63 -0.93C0.63 -0.43 0.24 0.12 0.12 0.29L0.1 0.32C0.1 0.32 0.1 0.33 0.1 0.33L0.09 0.33C0.08 0.35 0.08 0.37 0.08 0.38C0.08 0.42 0.11 0.45 0.16 0.45H0.9V0.7C0.9 0.81 0.82 0.84 0.74 0.84C0.68 0.84 0.65 0.88 0.65 0.92C0.65 0.96 0.67 1 0.73 1H1.58C1.62 1 1.66 0.97 1.66 0.92C1.66 0.86 1.61 0.84 1.57 0.84C1.53 0.84 1.45 0.81 1.45 0.68V0.45H1.74C1.78 0.45 1.8 0.42 1.8 0.37C1.8 0.32 1.78 0.3 1.74 0.3Z", "whole": "M0.86 -0.5C0.33 -0.5 0 -0.28 0 -0.01C0 0.26 0.23 0.5 0.82 0.5C1.48 0.5 1.69 0.27 1.69 -0.01C1.69 -0.29 1.24 -0.5 0.86 -0.5ZM0.44 -0.25C0.49 -0.39 0.64 -0.41 0.76 -0.41C1.04 -0.41 1.26 -0.12 1.26 0.12C1.26 0.25 1.2 0.36 1.07 0.39C1.03 0.4 0.99 0.41 0.95 0.41C0.8 0.41 0.66 0.31 0.57 0.2C0.49 0.11 0.43 -0.03 0.43 -0.16C0.43 -0.19 0.44 -0.22 0.44 -0.25Z", "half": "M0.39 0.5C1.05 0.5 1.18 -0.04 1.18 -0.17C1.18 -0.37 1.02 -0.5 0.78 -0.5C0.19 -0.5 0 -0.04 0 0.17C0 0.38 0.17 0.5 0.39 0.5ZM0.3 0.35C0.22 0.35 0.17 0.3 0.14 0.26C0.13 0.23 0.12 0.2 0.12 0.18C0.12 -0.02 0.7 -0.34 0.88 -0.34C0.96 -0.34 1 -0.3 1.03 -0.25C1.04 -0.23 1.06 -0.2 1.06 -0.18C1.06 -0 0.49 0.35 0.3 0.35Z", "black": "M0.39 0.5C0.74 0.5 1.18 0.17 1.18 -0.17C1.18 -0.37 1.02 -0.5 0.79 -0.5C0.35 -0.5 0 -0.18 0 0.17C0 0.38 0.17 0.5 0.39 0.5Z"};
+const $=i=>document.getElementById(i);
+// ---- Song. d = diatonic number (C4 = 28), written in C major. ----
+const words='Twin- kle twin- kle lit- tle star How I won- der what you are Up a- bove the world so high Like a dia- mond in the sky Twin- kle twin- kle lit- tle star How I won- der what you are'.split(' ');
+const A=[28,28,32,32,33,33,32],B=[31,31,30,30,29,29,28],C=[32,32,31,31,30,30,29];
+const notes=[A,B,C,C,A,B].flatMap((p,k)=>p.map((d,j)=>({d,b:k*8+j,len:j==6?2:1,ph:k}))).map((n,i)=>({...n,w:words[i]}));
+const c=[21,23,25],f=[21,24,26],g=[20,22,25];
+const la=[[c,4],[f,2],[c,2]],lb=[[f,2],[c,2],[g,2],[c,2]],lc=[[c,2],[f,2],[c,2],[g,2]];
+let q=0;const chords=[la,lb,lc,lc,la,lb].flat().map(([ds,len])=>{const o={ds,len,b:q};q+=len;return o});
+const PH=6,TOTAL=48;
+const phName=['Twinkle twinkle…','How I wonder…','Up above…','Like a diamond…','Twinkle (ulit)','How I wonder (ulit)'];
+$('part').insertAdjacentHTML('beforeend',phName.map((n,i)=>`<option value="${i}">${i+1}. ${n}</option>`).join(''));
+
+const KEYS={G:{s:-5,k:-3,sh:1},A:{s:-3,k:-2,sh:3},Bb:{s:-2,k:-1,fl:2},C:{s:0,k:0},D:{s:2,k:1,sh:2},F:{s:5,k:3,fl:1}};
+const key=()=>KEYS[$('key').value]||KEYS.C;
+const SC=[0,2,4,5,7,9,11];
+const mC=d=>12*(Math.floor(d/7)+1)+SC[((d%7)+7)%7];
+const midi=d=>mC(d)+key().s;
+const hz=m=>440*2**((m-69)/12);
+const nm=m=>{m=Math.round(m);return(key().fl?['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B']:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'])[((m%12)+12)%12]+(Math.floor(m/12)-1)};
+// fractional pitch -> fractional staff position
+const posOf=m=>{const x=m-key().s;let d=Math.floor(x/12-1)*7;while(mC(d+1)<=x)d++;return d+(x-mC(d))/(mC(d+1)-mC(d))+key().k};
+
+// ---- Drawing ----
+const S=9,H=S/2,YT=46,YB=YT+116,SH=YB+36+36;
+let sys=[],res=[],pts=[],W=0,Z=1,CW=0;
+const gl=(n,x,y,k=1)=>`<path d="${G[n]}" transform="translate(${x} ${y}) scale(${S*k})"/>`;
+const xy=b=>{const s=sys.find(s=>b<s.to)||sys[sys.length-1],r=Math.min(b,s.to)-s.from,x=s.x0+s.pad+r*s.bw;return{s,x:Math.min(s.end,x)}};
+const ledger=(x,d,top,y0)=>{let o='';for(let l=top+2;l<=d;l+=2)o+=L(x-5,x+16,y0+(top-l)*H);for(let l=top-10;l>=d;l-=2)o+=L(x-5,x+16,y0+(top-l)*H);return o};
+const L=(a,b,y)=>`<line class="ln" x1="${a}" x2="${b}" y1="${y}" y2="${y}"/>`;
+const V=(x,a,b,cl='bar')=>`<line class="${cl}" x1="${x}" x2="${x}" y1="${a}" y2="${b}"/>`;
+const head=len=>len==4?'whole':len==2?'half':'black';
+function draw(){
+  W=Math.min($('paper').clientWidth,1240);if(!W)return;
+  // While playing: one unbroken staff that slides. Otherwise: the full page.
+  const strip=!!run,per=strip?12:W>=860?4:2,k=key(),nk=k.sh||k.fl||0,m0=W<500?10:28,part=+$('part').value;
+  const view=$('paper').clientWidth,w=strip?m0*2+52+nk*9+12*4*62+40:W;
+  Z=strip?Math.max(1,Math.min(W<500?1.25:1.7,$('paper').clientHeight/(SH+20))):1;
+  sys=[];
+  for(let i=0;i*per<12;i++){const x0=m0+34+nk*9+(i?0:18),mw=((strip?w-40:w)-m0-x0)/per;sys.push({i,from:i*per*4,to:(i+1)*per*4,n:per,x0,mw,pad:per>2?30:20,bw:mw/4,end:strip?w:w-m0,y:i*SH+6})}
+  let o='';
+  if(part>=0){const a=xy(part*8),x=a.x-a.s.pad;o+=`<rect class="sel" x="${x}" y="${a.s.y+8}" width="${a.s.mw*2}" height="${SH-14}" rx="10"/>`}
+  for(const s of sys){
+    const t=s.y+YT,u=s.y+YB,e=strip?w-40-m0:w-m0;let p='';
+    for(let l=0;l<5;l++)p+=L(m0,e,t+l*S)+L(m0,e,u+l*S);
+    p+=V(m0,t,u+36);for(let m=1;m<=s.n;m++)p+=V(s.x0+m*s.mw,t,u+36);
+    if(s.to==TOTAL)p+=`<rect x="${e-3}" y="${t}" width="4" height="${u+36-t}"/>`+V(e-7,t,u+36);
+    p+=gl('g',m0+5,t+3*S)+gl('f',m0+5,u+S);
+    const ks=k.sh?[[38,24],[35,21],[39,25]]:[[34,20],[37,23]];
+    for(let j=0;j<nk;j++)p+=gl(k.sh?'sharp':'flat',m0+33+j*9,t+(38-ks[j][0])*H)+gl(k.sh?'sharp':'flat',m0+33+j*9,u+(26-ks[j][1])*H);
+    if(!s.i)for(const y of[t,u])p+=gl('four',m0+33+nk*9,y+S)+gl('four',m0+33+nk*9,y+3*S);
+    o+=`<g fill="#14183a">${p}</g>`;
+  }
+  chords.forEach((h,i)=>{const{s,x}=xy(h.b),y0=s.y+YB,ds=h.ds.map(d=>d+k.k),ys=ds.map(d=>y0+(26-d)*H),up=ds[1]<22,x0=x-5;
+    o+=`<g class="n" id="c${i}">${ds.map((d,j)=>ledger(x0,d,26,y0)+gl(head(h.len),x0,ys[j])).join('')}${h.len<4?(up?V(x0+10,ys[0],ys[2]-30,'stem'):V(x0+.7,ys[2],ys[0]+30,'stem')):''}</g>`});
+  notes.forEach((n,i)=>{const{s,x}=xy(n.b),d=n.d+k.k,y0=s.y+YT,y=y0+(38-d)*H,x0=x-5;
+    o+=`<g class="n" id="n${i}"><circle class="halo" cx="${x}" cy="${y}" r="14"/>${ledger(x0,d,38,y0)}${gl(head(n.len),x0,y)}${d<34?V(x0+10,y,y-31,'stem'):V(x0+.7,y,y+31,'stem')}<text x="${x}" y="${s.y+YT+88}"${s.bw<42?' style="font-size:14px"':''}>${n.w}</text><text class="mark" x="${x}" y="${y0-14}"></text></g>`});
+  o+='<g id="trace"></g><line id="cur"/><use id="voice" href="#st"/>';
+  const el=$('sheet');const h=sys.length*SH+20;
+  el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.setAttribute('width',w*Z);el.setAttribute('height',h*Z);el.innerHTML=o;el.style.transform='';
+  $('paper').classList.toggle('strip',strip);
+  // clef and key stay in view while the staff slides under them
+  const cw=m0+32+nk*9,cl=$('clef');CW=cw*Z;
+  if(strip){const p=sys[0].y,t=p+YT,u=p+YB;let c='';for(let l=0;l<5;l++)c+=L(m0,cw,t+l*S)+L(m0,cw,u+l*S);
+    c+=V(m0,t,u+36)+gl('g',m0+5,t+3*S)+gl('f',m0+5,u+S);
+    const ks=k.sh?[[38,24],[35,21],[39,25]]:[[34,20],[37,23]],a=k.sh?'sharp':'flat';
+    for(let j=0;j<nk;j++)c+=gl(a,m0+33+j*9,t+(38-ks[j][0])*H)+gl(a,m0+33+j*9,u+(26-ks[j][1])*H);
+    cl.setAttribute('viewBox',`0 0 ${cw} ${h}`);cl.setAttribute('width',CW);cl.setAttribute('height',h*Z);cl.innerHTML=c}
+  res.forEach((r,i)=>r&&paint(i));last=null;pts.forEach(plot);
+  cursor(run?Math.max(run.from,run.pos):part>=0?part*8:0,null,true);
+  if(!run)light(part>=0?part*8:0);
+}
+function paint(i){const e=$('n'+i),r=res[i];e.setAttribute('class','n '+(r?r.k:''));e.querySelector('.mark').textContent=r?{hit:'',low:'↑',high:'↓',miss:'×'}[r.k]:''}
+let last=null;
+function plot(p){ // voice trail
+  if(p.m==null){last=null;return}
+  const{s,x}=xy(p.b),y=s.y+YT+(38-posOf(p.m))*H;
+  if(last&&last.s==s&&last.ok==p.ok){last.el.setAttribute('d',last.el.getAttribute('d')+`L${x.toFixed(1)} ${y.toFixed(1)}`)}
+  else{const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('class','tr');el.style.stroke=p.ok?'#08804a':'#cf2a1b';
+    el.setAttribute('d',last&&last.s==s?`M${last.x} ${last.y}L${x} ${y}`:`M${x} ${y}L${x} ${y}`);$('trace').append(el);last={el}}
+  Object.assign(last,{s,x,y,ok:p.ok});
+}
+let scr=-1;
+function cursor(b,m,still){
+  const{s,x}=xy(b),c=$('cur');c.setAttribute('x1',x);c.setAttribute('x2',x);c.setAttribute('y1',s.y+YT-14);c.setAttribute('y2',s.y+YB+48);
+  const v=$('voice');v.style.display=m==null?'none':'';
+  if(m!=null)v.setAttribute('transform',`translate(${x} ${s.y+YT+(38-posOf(m))*H})`);
+  if(run){const v=$('paper').clientWidth;$('sheet').style.transform=`translateX(${Math.min(0,Math.max(v*.35,CW+40)-x*Z).toFixed(2)}px)`;return}
+  if(!still&&scr!=s.i){scr=s.i;$('paper').scrollTo({top:Math.max(0,s.y-($('paper').clientHeight-SH)/3),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+}
+const at=(a,b)=>a.findIndex(n=>b>=n.b&&b<n.b+n.len);
+function light(b){
+  const i=at(notes,b),j=at(chords,b);
+  document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));
+  if(i>=0){$('n'+i).classList.add('now');$('tgt').textContent=nm(midi(notes[i].d))}
+  if(j>=0)$('c'+j).classList.add('now');
+}
+
+// ---- Sound ----
+let ctx,out,run=null,mic=null,an,buf;
+// Real grand piano: one recording every 3 semitones (piano/<midi>.mp3), shifted to the note needed.
+const smp={};
+const loadPiano=()=>{const dc=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
+  return Promise.all([...Array(17)].map(async(_,i)=>{const m=36+i*3;if(smp[m])return;
+    const f=await fetch(`piano/${m}.mp3`);if(!f.ok)throw Error(f.status);const d=await f.arrayBuffer();
+    const b=await new Promise((y,n)=>dc.decodeAudioData(d,y,n)),x=b.getChannelData(0);
+    let o=0;while(o<x.length&&Math.abs(x[o])<.006)o++; // skip silence before the hammer
+    smp[m]={b,o:Math.max(0,o/b.sampleRate-.003)}})).then(()=>true,()=>false)};
+let ready=loadPiano();
+function tone(m,t,len,vol){
+  const k=Math.max(36,Math.min(84,36+3*Math.round((m-36)/3))),s=smp[k];if(!s)return synth(m,t,len,vol*.6);
+  const n=ctx.createBufferSource(),e=ctx.createGain();n.buffer=s.b;n.playbackRate.value=2**((m-k)/12);
+  e.gain.setValueAtTime(vol,t);e.gain.setTargetAtTime(0,t+len,.09); // damper falls when the key is released
+  n.connect(e).connect(out);n.start(t,s.o);n.stop(t+len+.7);
+}
+// Fallback when the recordings cannot load
+function synth(m,t,len,vol){
+  const e=ctx.createGain();e.connect(out);
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.012);e.gain.exponentialRampToValueAtTime(vol*.35,t+Math.max(.1,len*.8));e.gain.linearRampToValueAtTime(0,t+len+.12);
+  [[1,1],[2,.35],[3,.12]].forEach(([h,a])=>{const o=ctx.createOscillator(),k=ctx.createGain();o.frequency.value=hz(m)*h;k.gain.value=a;o.connect(k).connect(e);o.start(t);o.stop(t+len+.15)});
+}
+function tick(t,hi){const o=ctx.createOscillator(),e=ctx.createGain();o.frequency.value=hi?1600:1100;e.gain.setValueAtTime(.2,t);e.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(e).connect(out);o.start(t);o.stop(t+.07)}
+
+// YIN pitch detection -> MIDI number, or null when there is no clear voice
+function pitch(x,rate){
+  const N=1024,hi=Math.min(x.length-N,Math.floor(rate/70)),lo=Math.floor(rate/1000);let e=0;
+  for(let i=0;i<x.length;i++)e+=x[i]*x[i];
+  if(Math.sqrt(e/x.length)<.008)return null;
+  const d=new Float32Array(hi+1);let sum=0;d[0]=1;
+  for(let t=1;t<=hi;t++){let s=0;for(let i=0;i<N;i++){const v=x[i]-x[i+t];s+=v*v}sum+=s;d[t]=sum?s*t/sum:1}
+  for(let t=lo;t<hi;t++)if(d[t]<.15){
+    while(t+1<hi&&d[t+1]<d[t])t++;
+    const a=d[t-1],b=d[t],c=d[t+1],k=a+c-2*b,p=t+(k?(a-c)/(2*k):0);
+    return 69+12*Math.log2(rate/p/440);
+  }
+  return null;
+}
+const demoOff=i=>[0,.05,-.1,0,.1,0,-.05,0,0,.1,-.9,-.8,0,0,.1,.9,0,-.1,0,-.85,-1.1][i%21];
+function demoPitch(b){const i=at(notes,b);if(i<0)return null;const n=notes[i],r=(b-n.b)/n.len;if(r>.93||i==24)return null;return midi(n.d)+demoOff(i)-.8*Math.exp(-r*14)+.12*Math.sin(b*26)}
+
+async function start(mode){
+  if(run)return;
+  $('res').hidden=true;
+  ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+  try{await ctx.resume()}catch(e){}
+  if(mode=='sing'){
+    $('msg').textContent='Hinihingi ang mic…';
+    try{
+      mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    }catch(e){
+      $('msg').textContent=e&&e.name=='NotFoundError'?'Walang nakitang mic. Subukan ang Demo na boses.':'Hindi mabuksan ang mic dito. Payagan ang mic, o buksan sa browser ng computer. Puwede muna ang Demo na boses.';return}
+    an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);ctx.createMediaStreamSource(mic).connect(an);
+  }
+  if(!Object.keys(smp).length)$('msg').textContent='Nilo-load ang piano…';
+  if(!await ready)ready=loadPiano();
+  if(!run)begin(mode);
+}
+function begin(mode){
+  const part=+$('part').value,from=part>=0?part*8:0,to=part>=0?from+8:TOTAL,spb=60/+$('bpm').value;
+  res=[];pts=[];scr=-1;
+  out=ctx.createGain();out.gain.value=.8;out.connect(ctx.destination);
+  const t0=ctx.currentTime+.15+4*spb;
+  for(let i=0;i<4;i++)tick(t0-(4-i)*spb,!i);
+  const gd=mode=='listen'||$('guide').checked;
+  if(gd)notes.forEach(n=>n.b>=from&&n.b<to&&tone(midi(n.d),t0+(n.b-from)*spb,n.len*spb*.98,.8));
+  if($('piano').checked)chords.forEach(h=>h.b>=from&&h.b<to&&h.ds.forEach(d=>tone(midi(d),t0+(h.b-from)*spb,h.len*spb*.98,.34)));
+  run={mode,from,to,spb,t0,pos:from-4,st:notes.map(()=>[]),next:notes.findIndex(n=>n.b>=from),ts:0};
+  $('paper').scrollTop=0;draw();
+  $('stop').hidden=false;for(const i of['sing','listen','demo'])$(i).hidden=true;
+  $('opt').inert=true;
+  $('who').textContent=mode=='demo'?'Demo':'Ikaw';
+  $('msg').textContent=mode=='sing'?'Naka-on ang mic. Mag-headphones para tama ang basa.':mode=='demo'?'Gawa-gawang boses ito, hindi ikaw.':'Makinig. Sundan ang nota.';
+  requestAnimationFrame(frame);
+}
+function judge(i){
+  const a=run.st[i].filter(x=>x.t>.1).map(x=>x.d),v= // small grace at the start of each note
+    a.filter(x=>x!=null),tol=+$('tol').value,ok=v.filter(x=>Math.abs(x)<=tol).length,r=a.length?ok/a.length:0;
+  const med=v.slice().sort((x,y)=>x-y)[v.length>>1]||0;
+  res[i]={k:r>=.5?'hit':v.length<a.length*.35||!a.length?'miss':med<0?'low':'high',p:Math.min(1,r/.7)};
+  paint(i);
+}
+function frame(now){
+  if(!run)return;
+  const R=run,off=now/1000-ctx.currentTime+(ctx.outputLatency||0);
+  R.off=R.off==null||Math.abs(off-R.off)>.12?off:R.off+(off-R.off)*.04;
+  const b=R.from+(now/1000-R.off-R.t0)/R.spb;R.pos=b;
+  const cd=$('count');cd.hidden=b>=R.from;if(b<R.from)cd.textContent=Math.min(4,Math.ceil(R.from-b));
+  const p=Math.min(Math.max(b,R.from),R.to-.001);
+  if(R.mode!='listen'&&now-R.ts>28){
+    R.ts=now;let m=null;const lag=R.mode=='sing'?.06/R.spb:0,sb=b-lag;
+    if(R.mode=='demo')m=b>=R.from?demoPitch(sb):null;else{an.getFloatTimeDomainData(buf);m=pitch(buf,ctx.sampleRate)}
+    const i=at(notes,Math.max(sb,R.from));let diff=null;R.raw=m;
+    if(m!=null&&i>=0){diff=m-midi(notes[i].d);diff-=12*Math.round(diff/12);m=midi(notes[i].d)+diff}
+    R.m=m;
+    const tol=+$('tol').value,ok=diff!=null&&Math.abs(diff)<=tol;
+    if(sb>=R.from&&sb<R.to&&i>=0){
+      R.st[i].push({t:(sb-notes[i].b)*R.spb,d:diff});
+      const pt={b:sb,m,ok};pts.push(pt);plot(pt);
+    }
+    $('you').textContent=R.raw==null?'–':nm(R.raw);
+    $('say').textContent=diff==null?'':ok?'Tama!':diff<0?'↑ Taasan mo':'↓ Babaan mo';
+    $('ndl').style.left=diff==null?'50%':50+Math.max(-1,Math.min(1,diff/tol/4))*46+'%';
+  }
+  light(p);cursor(p,R.m);
+  if(R.mode!='listen')while(R.next<notes.length&&notes[R.next].b<R.to&&b-(R.mode=='sing'?.06/R.spb:0)>=notes[R.next].b+notes[R.next].len)judge(R.next++);
+  if(b>=R.to+.4){
+    if($('loop').checked){out.disconnect();return begin(R.mode)}
+    return end(true);
+  }
+  requestAnimationFrame(frame);
+}
+function end(done){
+  const R=run;if(!R)return;run=null;
+  out.gain.setTargetAtTime(0,ctx.currentTime,.05);const o=out;setTimeout(()=>o.disconnect(),400);
+  if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}
+  draw();$('paper').scrollTop=Math.max(0,xy(Math.max(R.from,Math.min(R.pos,R.to-1))).s.y-20);
+  $('stop').hidden=true;for(const i of['sing','listen','demo'])$(i).hidden=false;
+  $('opt').inert=false;$('count').hidden=true;$('you').textContent='–';$('say').textContent='';$('ndl').style.left='50%';
+  document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));$('voice').style.display='none';
+  $('msg').textContent='Dilaw na bituin = boses mo. Itapat sa nota.';
+  if(done&&R.mode!='listen')result(R);
+}
+let weak=0,slow=false;
+// Turn the recorded pitch into at most three things to work on, worst first.
+function advise(R){
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const X=notes.map((n,i)=>({n,i,k:res[i]&&res[i].k,v:R.st[i].filter(x=>x.d!=null)})).filter(x=>x.k);
+  if(!X.some(x=>x.v.length))return[{t:'Walang narinig na boses',e:'Walang pumasok na tono sa mic.',g:'Tingnan kung tamang mic ang gamit. Lumapit at lakasan ang boses.'}];
+  const B={leap:[],drop:[],low:[],high:[],miss:[],late:[],scoop:[],shake:[]};
+  for(const x of X){
+    const v=x.v.filter(p=>p.t>.1).map(p=>p.d),q=Math.max(1,Math.floor(v.length/3)),p=notes[x.i-1];
+    x.off=v.length?Math.abs(v.slice().sort((a,b)=>a-b)[v.length>>1]):0;
+    if(x.k=='miss')B.miss.push(x);
+    else if(x.k!='hit'){
+      if(p&&p.b>=R.from&&Math.abs(midi(x.n.d)-midi(p.d))>=5)B.leap.push(x);
+      else if(x.n.len>1&&v.length>8&&mean(v.slice(-q))-mean(v.slice(0,q))<-.35)B.drop.push(x);
+      else B[x.k].push(x);
+    }else{
+      const m=mean(v),sd=Math.sqrt(mean(v.map(d=>(d-m)**2))),e=x.v.filter(p=>p.t<.18).map(p=>p.d);
+      if(x.v[0].t>.25)B.late.push(x);else if(sd>.4)B.shake.push(x);else if(e.length>1&&mean(e)<-.6)B.scoop.push(x);
+    }
+  }
+  const at=a=>{const u=a.slice(0,4).map(x=>`“${x.n.w.replace('-','')}” (linya ${x.n.ph+1})`);return u.join(', ')+(a.length>4?` at ${a.length-4} pa`:'')};
+  const far=a=>{const m=mean(a.map(x=>x.off));return m<.75?'Kaunti lang ang layo':m<1.5?'Mga kalahating tono ang layo':'Malayo sa tamang tono'};
+  const T={
+    low:a=>['Kulang sa taas',`${far(a)}: ${at(a)}.`,'Taasan nang kaunti. Pakinggan muna ang nota, i-hum, saka kantahin. Kung hirap sa matataas, ibaba ang Key.'],
+    high:a=>['Sobra sa taas',`${far(a)}: ${at(a)}.`,'Babaan nang kaunti. Relax ang leeg, huwag sumigaw. Pakinggan ang gabay na tono.'],
+    leap:a=>['Talon ng tono',`Sablay kapag malayo ang lipat ng nota: ${at(a)}.`,'Isipin muna ang susunod na nota bago kantahin. Ulitin lang ang dalawang nota, mabagal.'],
+    drop:a=>['Bumababa sa mahabang nota',`Tama sa simula, bagsak sa dulo: ${at(a)}.`,'Huminga bago ang linya. Pantay ang buga ng hangin hanggang dulo.'],
+    miss:a=>['Hindi narinig o putol',`${at(a)}.`,'Lakasan at buuin ang nota hanggang dulo. Huminga sa pagitan ng mga linya, hindi sa gitna.'],
+    late:a=>['Huli ang pasok',`Tama ang tono, late ang simula: ${at(a)}.`,'Pumalakpak muna sa beat. Huminga bago pa dumating ang nota.'],
+    scoop:a=>['Dumudulas paakyat',`Nagsisimula sa mababa bago tumama: ${at(a)}.`,'Tamaan agad ang nota. Subukan ang “ma” sa bawat nota, isang tama lang.'],
+    shake:a=>['Nanginginig ang tono',`Tama pero hindi steady: ${at(a)}.`,'Hawakan ang isang nota nang 5 segundo, “ah”, hindi gumagalaw ang bituin.']};
+  const w={late:.5,scoop:.4,shake:.5},o=Object.keys(B).filter(k=>B[k].length>=(w[k]?3:1)).sort((a,b)=>B[b].length*(w[b]||1)-B[a].length*(w[a]||1)).slice(0,3);
+  if(!o.length)return[{t:'Malinis ang kanta',e:'Walang malaking problema sa tono.',g:'Hirapan: Mahigpit, at patayin ang Gabay na tono.'}];
+  return o.map(k=>{const[t,e,g]=T[k](B[k]);return{t:`${t} (${B[k].length})`,e,g}});
+}
+function result(R){
+  const ph=[...Array(PH)].map((_,k)=>{const r=notes.map((n,i)=>n.ph==k?res[i]:0).filter(Boolean);return r.length?r.reduce((a,x)=>a+x.p,0)/r.length:null});
+  const all=res.filter(Boolean),pc=Math.round(100*all.reduce((a,x)=>a+x.p,0)/all.length),n=k=>all.filter(x=>x.k==k).length;
+  weak=ph.reduce((w,v,k)=>v!=null&&(w<0||v<ph[w])?k:w,-1);
+  $('score').textContent=pc+'%';
+    $('tip').textContent=`${R.mode=='demo'?'Demo: ':''}${n('hit')} sa ${all.length} nota ang tama.`;
+  $('bars').innerHTML=ph.map((v,k)=>v==null?'':`<button data-k="${k}" aria-label="Linya ${k+1}, ${Math.round(v*100)}%"><i style="height:${v*100}%"></i><span>Linya ${k+1}<br>${Math.round(v*100)}%</span></button>`).join('');
+  slow=ph[weak]<.8&&+$('bpm').value>40;
+  $('again').textContent=`Ulitin ang linya ${weak+1}`+(slow?', mas mabagal':'');
+  $('todo').innerHTML=advise(R).map(x=>`<li><b>${x.t}</b><span>${x.e}</span><span class="do">${x.g}</span></li>`).join('');
+  $('res').hidden=false;$('again').dataset.mode=R.mode;$('paper').scrollTo({top:0});
+}
+function pick(k){$('part').value=k;res=[];pts=[];save();draw();const{s}=xy(Math.max(0,k*8));$('paper').scrollTo({top:Math.max(0,s.y-20)})}
+
+// ---- Wiring ----
+const ids=['bpm','key','part','tol','guide','piano','loop'];
+function save(){$('bv').textContent=$('bpm').value+' bpm';try{localStorage.kanta=JSON.stringify(ids.map(i=>$(i).type=='checkbox'?$(i).checked:$(i).value))}catch(e){}}
+try{const v=JSON.parse(localStorage.kanta);ids.forEach((i,j)=>{if($(i).type=='checkbox')$(i).checked=v[j];else $(i).value=v[j]})}catch(e){}
+save();
+ids.forEach(i=>$(i).addEventListener('input',()=>{save();if(i=='key'||i=='part'){res=[];pts=[];$('res').hidden=true;draw()}}));
+for(const m of['sing','listen','demo'])$(m).onclick=()=>start(m);
+$('stop').onclick=()=>end(false);
+$('close').onclick=()=>$('res').hidden=true;
+$('again').onclick=()=>{if(slow)$('bpm').value=Math.max(40,$('bpm').value-20);pick(weak);start($('again').dataset.mode)};
+$('bars').onclick=e=>{const b=e.target.closest('button');if(b){pick(b.dataset.k);$('res').hidden=true}};
+$('sheet').addEventListener('click',e=>{if(run)return;const r=$('sheet').getBoundingClientRect(),y=e.clientY-r.top,x=e.clientX-r.left,s=sys.find(s=>y>=s.y&&y<s.y+SH);if(!s)return;
+  const k=Math.floor((s.from+4*Math.max(0,Math.min(s.n-1,Math.floor((x-s.x0)/s.mw))))/8);$('part').value=$('part').value==k?-1:k;res=[];pts=[];$('res').hidden=true;save();draw()});
+addEventListener('keydown',e=>{if(e.code=='Space'&&!/BUTTON|SELECT|INPUT|SUMMARY/.test(e.target.tagName)){e.preventDefault();run?end(false):start('listen')}});
+$('opt').open=innerWidth>=700;
+const ro=new ResizeObserver(()=>{if(Math.min($('paper').clientWidth,1240)!=W)draw()});ro.observe($('paper'));
+draw();
+}
+</script>
+</body>
+</html>

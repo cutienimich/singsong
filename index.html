@@ -162,13 +162,14 @@ small a{color:inherit}
 #songList{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
 #songList li{display:flex;gap:8px}#songList button{background:#eef1ff;color:var(--ink);border-radius:12px;text-align:left}
 #songList [data-id]{flex:1;overflow-wrap:anywhere}#songList [aria-current]{background:var(--star)}#songList small{display:block;font-weight:500;font-size:14px}
-#songList .rm{color:var(--bad);background:none}#upBtn{background:#2338a6}#songMsg{font-weight:700;color:var(--bad)}#songMsg:empty{display:none}
+#songList .rm{color:var(--bad);background:none}#upBtn{background:#2338a6}#scanBtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:23px;background:var(--star);color:var(--ink);font-weight:700;text-decoration:none}#songMsg{font-weight:700;color:var(--bad)}#songMsg:empty{display:none}
 #songX{background:none;color:#2338a6;text-decoration:underline;padding:4px 0}
 </style>
 <dialog id="songs" aria-labelledby="songH"><div id="songBox">
 <div class="dTop"><h2 id="songH">Mga kanta</h2><button id="songX">Isara</button></div>
 <ul id="songList"></ul>
-<button id="upBtn">Mag-upload ng sheet</button><input type="file" id="upFile" accept=".musicxml,.mxl,.xml" hidden>
+<a id="scanBtn" href="scan/">Kunan ang sheet (photo)</a>
+<button id="upBtn">Mag-upload ng MusicXML</button><input type="file" id="upFile" accept=".musicxml,.mxl,.xml" hidden>
 <p>MusicXML (.musicxml o .mxl). Sa MuseScore: File, Export, MusicXML. Sa browser na ito lang naka-save ang upload mo.</p>
 <p id="songMsg" role="status"></p>
 </div></dialog>

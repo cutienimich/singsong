@@ -21,6 +21,7 @@ Bago magsimula, tinutugtog ng piano ang huling linya ng kanta (16 bilang, o 8) p
 - `score.js`: tagabasa ng MusicXML. Eksaktong nota at oras, isinusulat nang buo ang repeat, D.C., at D.S.
 - `account.js`: login at account (Firebase Authentication).
 - `firebase-config.js`: Firebase project. Habang `null`, nakatago ang account button.
+- `scan/`: pagbasa ng photo, sa browser mismo. `reader.py` at `lyrics.js` ang sariling code; `homr.zip` ang homr na walang binago; `models/` ang AI models nito. Kailangan ng headers sa `vercel.json`.
 - `piano/`: recording ng piano, isang file bawat 3 semitone. Pangalan ng file = MIDI number.
 
 ## I-publish
@@ -30,7 +31,7 @@ Kailangan ng HTTPS para gumana ang mic. HTTPS na ang GitHub Pages.
 
 ## Privacy
 
-Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Ang uploaded sheet ay nasa browser lang ng user (IndexedDB).
+Sa browser lang binabasa ang boses. Walang ina-upload o nire-record. Sa device din binabasa ang photo ng sheet. Ang uploaded sheet ay nasa browser lang ng user (IndexedDB).
 Kung gagawa ng account: pangalan at email lang ang itinatago, sa Firebase Authentication. Hindi nakikita ng app ang password. Puwedeng burahin ang account anumang oras.
 
 ## Credits
@@ -38,4 +39,6 @@ Kung gagawa ng account: pangalan at email lang ang itinatago, sa Firebase Authen
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) ni Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Velocity 12, isang channel bawat nota, pinaikli at pinantay ang lakas.
 - Music symbols: hango sa [Bravura](https://github.com/steinbergmedia/bravura) ng Steinberg, SIL Open Font License 1.1.
 - Guhit ng uploaded sheet: [Verovio](https://www.verovio.org), LGPL-3.0, naka-load mula sa jsDelivr.
+- Pagbasa ng photo: [homr](https://github.com/liebharc/homr) (commit 196e9a6), AGPL-3.0 na may app permission. Model weights: homr contributors, CC BY-SA 4.0; ginawang float16 ang encoder, segnet, at maliliit na models. Pinatatakbo ng Pyodide at onnxruntime-web.
+- Pagbasa ng lyrics: [Tesseract.js](https://github.com/naptha/tesseract.js), Apache-2.0.
 - Fonts: Baloo 2 at Old Standard TT, mula sa Google Fonts.

@@ -38,9 +38,9 @@ window.Score = (() => {
     if (file.size > 20e6) fail('Masyadong malaki ang file. Hanggang 20 MB lang.');
     const buf = await file.arrayBuffer(), b = new Uint8Array(buf);
     if (b[0] === 0x50 && b[1] === 0x4b) return unzip(buf);
-    if (b[0] === 0x25 && b[1] === 0x50) fail('PDF ito. MusicXML pa lang ang kaya ngayon.');
+    if (b[0] === 0x25 && b[1] === 0x50) fail('PDF ito. Hindi pa kaya. Kunan ng screenshot, saka gamitin ang “Kunan ang sheet (photo)”.');
     if (b[0] === 0x4d && b[1] === 0x54 && b[2] === 0x68) fail('MIDI ito. MusicXML pa lang ang kaya ngayon.');
-    if (b[0] === 0x89 || b[0] === 0xff && b[1] === 0xd8) fail('Larawan ito. MusicXML pa lang ang kaya ngayon.');
+    if (b[0] === 0x89 || b[0] === 0xff && b[1] === 0xd8) fail('Larawan ito. Gamitin ang “Kunan ang sheet (photo)”.');
     return decode(b);
   }
 

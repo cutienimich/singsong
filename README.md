@@ -6,7 +6,7 @@ Kasama na ang Twinkle Twinkle Little Star para subukan. Puwedeng mag-upload ng s
 
 ## Mga bersyon
 
-- **v2.5.1**: Inayos ang nawawalang lyrics sa Baguhan mode kapag may chord ang melody.
+- **v2.5.1**: May larawan na ang link kapag shinare sa chat. Inayos ang nawawalang lyrics sa Baguhan mode kapag may chord ang melody.
 - **v2.5**: Baguhan mode (isang staff, Do Re Mi sa bawat nota), at mas simpleng resulta.
 - **v2.4**: hiwalay ang "Akin lang" (lihim, dagdag ng user) at "Para sa lahat" (kasama sa app).
 - **v2.3**: naka-save sa account ang mga kanta at score (Cloud Firestore), kaya kita sa kahit anong device.
